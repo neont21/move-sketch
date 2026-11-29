@@ -10,17 +10,37 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 피드 공유·수정 화면의 세션 결과, 기존 게시물, 위치 태그, 날씨, 캡션 및 서명 옵션을 보관하는 불변 상태 모델입니다.
 @immutable
-class SessionShareState {
+final class SessionShareState {
+  /// 공유 대상 운동 세션 결과.
   final SessionResult? sessionResult;
+
+  /// 이미 피드에 공유된 기존 게시물 데이터.
   final SketchPost? existingPost;
+
+  /// 게시물 작성자의 대표 캐릭터 유형.
   final CharacterType character;
+
+  /// 출발지·경유지·도착지 순으로 정렬된 행정구역 위치 태그 3종.
   final List<String> locationTags;
+
+  /// 사용자가 대표 위치로 선택한 [locationTags] 내 인덱스.
   final int locationIndex;
+
+  /// 게시물에 첨부할 기상 정보.
   final WeatherInfo? weatherInfo;
+
+  /// 사용자가 입력한 피드 캡션 문구.
   final String caption;
+
+  /// 신규 게시물 작성이 아닌 기존 게시물 수정 모드인지 여부.
   final bool isEdit;
+
+  /// 게시물 등록 또는 수정 요청 진행 중 여부.
   final bool isPublishing;
+
+  /// 스케치 카드 위에 경로 폴리라인 서명 오버레이를 표시할지 여부.
   final bool useSignature;
 
   const SessionShareState({
@@ -63,7 +83,9 @@ class SessionShareState {
   }
 }
 
-class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
+/// 운동 세션 결과의 피드 공유 및 기존 공유 게시물 편집을 담당하는 ViewModel입니다.
+final class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
+  /// 공유 또는 수정 대상 세션 식별자.
   final String sessionId;
 
   SessionShareViewModel(this.sessionId);
@@ -107,7 +129,7 @@ class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
       selectedIndex = sketchPost.locationIndex;
     } else if (sessionResult != null &&
         sessionResult.locationTags.length == 3 &&
-        !sessionResult.locationTags.any((t) => t == '알 수 없는 위치')) {
+        !sessionResult.locationTags.any((tag) => tag == '알 수 없는 위치')) {
       locationTags = sessionResult.locationTags;
     } else if (sessionResult != null) {
       locationTags = await geocodingRepository.resolveSessionLocationTags(
@@ -143,20 +165,24 @@ class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
     );
   }
 
+  /// 대표 위치 태그 인덱스([index])를 선택합니다.
   void selectTag(int index) {
     state = state.whenData((current) => current.copyWith(locationIndex: index));
   }
 
+  /// 피드 캡션 입력값([text])을 갱신합니다.
   void updateCaption(String text) {
     state = state.whenData((current) => current.copyWith(caption: text));
   }
 
+  /// 경로 서명 오버레이 표시 여부([enabled])를 전환합니다.
   void toggleSignature(bool enabled) {
     state = state.whenData(
       (current) => current.copyWith(useSignature: enabled),
     );
   }
 
+  /// 현재 상태([SessionShareState.isEdit])에 따라 게시물을 새로 공유하거나 기존 게시물을 수정합니다.
   Future<Result<void>> publishPost() async {
     final current = state.value;
     if (current == null || current.isPublishing) {
@@ -239,6 +265,7 @@ class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
   }
 }
 
+/// 세션 ID([sessionId])별 [SessionShareViewModel] 상태를 제공하는 자동 해제 패밀리 [AsyncNotifierProvider].
 final sessionShareViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<SessionShareViewModel, SessionShareState, String>(
       (sessionId) => SessionShareViewModel(sessionId),

@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart' hide ActivityType;
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/enums/activity_type.dart';
 import '../../../domain/models/enums/mission_axis.dart';
@@ -17,21 +19,49 @@ import '../../../domain/models/session/tracking_session.dart';
 import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 
+/// 실시간 운동 세션 추적 중 화면에 표시할 세션, 시간, 거리, 속도·페이스, 고도, 좌표 및 미션 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class SessionTrackingState {
+final class SessionTrackingState {
+  /// 현재 추적 중인 운동 세션 메타데이터 및 상태.
   final TrackingSession session;
+
+  /// 일시정지를 포함한 전체 경과 시간.
   final Duration elapsedDuration;
+
+  /// 실제 이동이 감지된 순수 활동 시간.
   final Duration movingDuration;
+
+  /// 현재까지 누적된 총 이동 거리. (미터 단위)
   final double distanceInMeters;
+
+  /// 새로 개척한 고유 도로 누적 거리. (미터 단위)
   final double exploredDistanceInMeters;
+
+  /// 현재까지 누적된 순 상승 고도. (미터 단위)
   final double elevationGainMeters;
+
+  /// 현재까지 소모된 추정 칼로리. (kcal)
   final int caloriesBurned;
+
+  /// 지수 이동 평균(EMA) 기반 현재 순간 페이스. (초/km 단위, 조깅 전용)
   final int? currentPaceInSeconds;
+
+  /// 세션 전체 평균 페이스. (초/km 단위, 조깅 전용)
   final int? averagePaceInSeconds;
+
+  /// 지수 이동 평균(EMA) 기반 현재 순간 속도. (km/h 단위, 라이딩 전용)
   final double? currentSpeedKmh;
+
+  /// 세션 전체 평균 이동 속도. (km/h 단위, 라이딩 전용)
   final double? averageSpeedKmh;
+
+  /// 세션 시작 이후 기록된 GPS 좌표 시퀀스.
   final List<LocationPoint> pathPoints;
+
+  /// 실시간으로 진척도를 평가 중인 미션 인스턴스 목록.
   final List<MissionInstance> missions;
+
+  /// GPS 첫 수신 전 지도 초기 카메라 포커싱에 사용하는 마지막 알려진 위치 좌표.
   final LocationPoint? initialLocation;
 
   const SessionTrackingState({
@@ -51,15 +81,28 @@ class SessionTrackingState {
     this.initialLocation,
   });
 
+  /// 킬로미터 단위로 환산된 총 이동 거리.
   double get distanceInKm => distanceInMeters / 1000.0;
+
+  /// 킬로미터 단위로 환산된 새 길 개척 거리.
   double get exploredDistanceInKm => exploredDistanceInMeters / 1000.0;
+
+  /// 유효한 운동 기록으로 저장 가능한 최소 조건(10m 이상, 좌표 3개 이상) 충족 여부.
   bool get isValidSession => distanceInMeters >= 10.0 && pathPoints.length >= 3;
 
+  /// 현재 세션의 진행 상태.
   SessionStatus get status => session.status;
+
+  /// 세션이 일시정지 상태인지 여부.
   bool get isPaused => session.status.isPaused;
+
+  /// 정지 감지로 인해 자동 일시정지된 상태인지 여부.
   bool get isPausedAuto => session.status.isPausedAuto;
+
+  /// 사용자가 직접 일시정지 버튼을 눌러 멈춘 상태인지 여부.
   bool get isPausedManual => session.status.isPausedManual;
 
+  /// GPS 좌표 목록([points])의 구간별 이동 거리와 속도를 계산해 순수 활동 시간을 복원합니다.
   static Duration calculateMovingDurationFromPoints(
     List<LocationPoint> points,
   ) {
@@ -68,9 +111,9 @@ class SessionTrackingState {
     }
 
     int totalMovingMillis = 0;
-    for (var i = 1; i < points.length; i++) {
-      final previousPoint = points[i - 1];
-      final currentPoint = points[i];
+    for (var index = 1; index < points.length; index++) {
+      final previousPoint = points[index - 1];
+      final currentPoint = points[index];
 
       final timeDiffMillis = currentPoint.timestamp
           .difference(previousPoint.timestamp)
@@ -96,6 +139,7 @@ class SessionTrackingState {
     return Duration(milliseconds: totalMovingMillis);
   }
 
+  /// GPS 좌표 목록([points])에서 급격한 노이즈(경사도 35% 초과)와 1m 미만 오차를 제외해 누적 상승 고도를 계산합니다.
   static double calculateElevationGainFromPoints(List<LocationPoint> points) {
     if (points.length < 2) {
       return 0.0;
@@ -103,9 +147,9 @@ class SessionTrackingState {
 
     double totalGain = 0.0;
 
-    for (var i = 1; i < points.length; i++) {
-      final previousPoint = points[i - 1];
-      final currentPoint = points[i];
+    for (var index = 1; index < points.length; index++) {
+      final previousPoint = points[index - 1];
+      final currentPoint = points[index];
 
       if (previousPoint.altitude == null || currentPoint.altitude == null) {
         continue;
@@ -130,6 +174,7 @@ class SessionTrackingState {
     return totalGain;
   }
 
+  /// 로컬 DB에서 복구한 [TrackingSession]의 좌표 시퀀스를 바탕으로 [SessionTrackingState]를 복원합니다.
   factory SessionTrackingState.fromSession(
     TrackingSession session, {
     LocationPoint? initialLocation,
@@ -203,7 +248,9 @@ class SessionTrackingState {
   }
 }
 
-class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
+/// 실시간 GPS 위치 스트림 구독, 1초 타이머 경과, 자동 일시정지/재개 및 미션 실시간 평가를 담당하는 ViewModel입니다.
+final class SessionTrackingViewModel
+    extends AsyncNotifier<SessionTrackingState> {
   static const Duration _autoPauseThreshold = Duration(seconds: 10);
   static const double _maxGpsAccuracyMeters = 50.0;
   static const double _minimumMovingSpeedMps = 0.2;
@@ -223,6 +270,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
       const RouteExplorationTrackingState();
   double? _smoothedSpeedMps;
 
+  // 최근 window 시간 구간 내 유효 속도(3개 이상)의 평균을 구해 인터벌/스프린트 기준 속도로 사용합니다.
   double? _calculateRollingSpeedMps(
     List<LocationPoint> points, {
     Duration window = const Duration(seconds: 30),
@@ -234,8 +282,8 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     final latestTimestamp = points.last.timestamp;
     final validSpeeds = <double>[];
 
-    for (int i = points.length - 1; i >= 0; i--) {
-      final locationPoint = points[i];
+    for (int index = points.length - 1; index >= 0; index--) {
+      final locationPoint = points[index];
       if (latestTimestamp.difference(locationPoint.timestamp) > window) {
         break;
       }
@@ -255,6 +303,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     return totalSpeedSum / validSpeeds.length;
   }
 
+  // 직전 틱 이후 경과한 시간 차이를 계산하고 수동 일시정지 중에는 시간을 누적하지 않습니다.
   Duration _consumeElapsedDelta(SessionTrackingState current) {
     if (current.isPausedManual) {
       _lastTickTime = null;
@@ -273,6 +322,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     return elapsedDelta;
   }
 
+  // 현재 주행 지표를 바탕으로 선택된 미션 인스턴스들의 달성도를 일괄 평가합니다.
   List<MissionInstance> _evaluateMissions({
     required List<MissionInstance> missions,
     required ActivityType activityType,
@@ -308,6 +358,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     }).toList();
   }
 
+  // 1초 주기로 경과 시간, 자동 일시정지 감지, 칼로리 및 미션 진행도를 갱신하는 타이머를 시작합니다.
   void _startTimer() {
     _timer?.cancel();
     _lastTickTime = DateTime.now();
@@ -374,6 +425,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     });
   }
 
+  // 새 GPS 좌표 수신 시 정확도·속도 이상치를 필터링하고 거리·고도·페이스·미션을 갱신해 로컬 DB에 기록합니다.
   void _onNewLocationPoint(LocationPoint point) {
     final current = state.value;
     if (current == null || current.isPausedManual) {
@@ -581,10 +633,12 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     }
   }
 
+  // 활성 상태로 포그라운드 위치 스트림 구독을 시작합니다.
   void _startLocationTracking() {
     _subscribeLocationStream(SessionStatus.active);
   }
 
+  // 추적 상태가 변경된 경우에만 포그라운드 알림 문구를 갱신하기 위해 위치 스트림을 재구독합니다.
   void _updateForegroundNotification(SessionStatus status) {
     if (_locationSubscription != null && _currentTrackingStatus == status) {
       return;
@@ -592,6 +646,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     _subscribeLocationStream(status);
   }
 
+  // 상태별 포그라운드 서비스 알림 문구를 구성해 GPS 위치 스트림을 구독합니다.
   void _subscribeLocationStream(SessionStatus status) {
     _currentTrackingStatus = status;
     _locationSubscription?.cancel();
@@ -714,17 +769,18 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     FirebaseCrashlytics.instance.log(
       '운동 세션 트래킹 시작: sessionId=${currentSession.id}, activityType=${currentSession.activityType.name}',
     );
-    final initialLoc = await ref
+    final initialLocation = await ref
         .read(locationRepositoryProvider)
         .getLastKnownLocation();
 
     return SessionTrackingState.fromSession(
       currentSession,
-      initialLocation: initialLoc,
+      initialLocation: initialLocation,
       exploredDistanceInMeters: _routeExplorationState.exploredDistanceMeters,
     );
   }
 
+  /// 사용자의 수동 요청으로 세션을 일시정지하고 타이머 및 포그라운드 알림을 갱신합니다.
   Future<void> pauseSessionManually() async {
     final current = state.value;
     if (current == null || current.isPausedManual) {
@@ -768,6 +824,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     _updateForegroundNotification(SessionStatus.pausedManual);
   }
 
+  /// 일시정지된 운동 세션을 다시 활성 상태로 재개합니다.
   Future<void> resumeSession() async {
     final current = state.value;
     if (current == null || !current.isPaused) {
@@ -808,6 +865,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
     _updateForegroundNotification(SessionStatus.active);
   }
 
+  /// 타이머와 위치 스트림 구독을 중단하고 현재 진행 중인 세션 데이터를 로컬 DB에서 폐기합니다.
   Future<void> discardSession() async {
     final current = state.value;
     if (current == null) {
@@ -825,6 +883,7 @@ class SessionTrackingViewModel extends AsyncNotifier<SessionTrackingState> {
   }
 }
 
+/// [SessionTrackingViewModel] 상태를 제공하는 자동 해제 [AsyncNotifierProvider].
 final sessionTrackingViewModelProvider =
     AsyncNotifierProvider.autoDispose<
       SessionTrackingViewModel,

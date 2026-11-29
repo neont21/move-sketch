@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/enums/character_type.dart';
 import '../../../domain/models/enums/session_status.dart';
@@ -15,14 +17,28 @@ import '../../../utils/polyline_utils.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 세션 완료 결과 화면의 세션 정보, 조합된 스케치 파츠, 렌더링 이미지 및 동기화 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class SessionResultState {
+final class SessionResultState {
+  /// 완료 처리된 운동 세션 데이터.
   final TrackingSession session;
+
+  /// 원격 동기화까지 완료되었거나 오프라인 큐에 적재된 최종 세션 결과.
   final SessionResult? sessionResult;
+
+  /// 미션 달성 티어에 따라 조합된 스케치 파츠 구성 정보.
   final SketchComposition sketchComposition;
+
+  /// 결과 화면에 표시할 사용자 대표 캐릭터 유형.
   final CharacterType character;
+
+  /// 오프스크린 캔버스로 렌더링된 스케치 이미지 PNG 바이트.
   final Uint8List? sketchBytes;
+
+  /// 원격 스토리지에 업로드된 스케치 이미지 URL.
   final String? sketchImageUrl;
+
+  /// 저장 또는 재동기화 요청 진행 중 여부.
   final bool isSubmitting;
 
   const SessionResultState({
@@ -56,7 +72,9 @@ class SessionResultState {
   }
 }
 
-class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
+/// 세션 완료 시 스케치 파츠 조합·렌더링·원격 저장 및 갤러리 다운로드·동기화 재시도를 담당하는 ViewModel입니다.
+final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
+  /// 완료 처리 대상 운동 세션 식별자.
   final String sessionId;
 
   SessionResultViewModel(this.sessionId);
@@ -160,6 +178,7 @@ class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
     );
   }
 
+  /// 렌더링된 스케치 이미지([sketchBytes])와 단순화된 경로를 묶어 세션 완료 결과를 저장합니다.
   Future<Result<SessionResult>> completeAndSaveSession({
     required Uint8List sketchBytes,
   }) async {
@@ -192,6 +211,7 @@ class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
     }
   }
 
+  /// 렌더링된 스케치 이미지 바이트([bytes])를 기기 사진 보관함에 저장합니다.
   Future<Result<void>> saveSketchImage({required Uint8List bytes}) async {
     try {
       final fileName = 'MoveSketch_${DateTime.now().formattedFileTimestamp}';
@@ -214,6 +234,7 @@ class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
     }
   }
 
+  /// 오프라인 대기 상태인 세션 결과의 원격 서버 업로드를 수동으로 재시도합니다.
   Future<Result<SessionResult>> retrySync() async {
     final current = state.value;
 
@@ -232,9 +253,7 @@ class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
 
     final sketchBytes = current.sketchBytes ?? Uint8List(0);
 
-    final offlineSessionRepository = ref.read(
-      offlineSessionRepositoryProvider,
-    );
+    final offlineSessionRepository = ref.read(offlineSessionRepositoryProvider);
 
     try {
       final sessionResultRepository = ref.read(sessionResultRepositoryProvider);
@@ -302,6 +321,7 @@ class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
   }
 }
 
+/// 세션 ID([sessionId])별 [SessionResultViewModel] 상태를 제공하는 자동 해제 패밀리 [AsyncNotifierProvider].
 final sessionResultViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<SessionResultViewModel, SessionResultState, String>(
       (sessionId) => SessionResultViewModel(sessionId),

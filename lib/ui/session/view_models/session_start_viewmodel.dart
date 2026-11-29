@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/enums/activity_type.dart';
 import '../../../domain/models/enums/mission_axis.dart';
@@ -11,12 +12,22 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 세션 시작 화면의 선택된 활동 유형, 미션 목록, 최근 기준값 및 시작 로딩 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class SessionStartState {
+final class SessionStartState {
+  /// 현재 선택된 운동 활동 유형.
   final ActivityType activityType;
+
+  /// 선택된 활동 유형에서 선택 가능한 미션 템플릿 목록.
   final List<MissionTemplate> missions;
+
+  /// 최근 5회 운동 기록을 바탕으로 산출된 미션 축([MissionAxis])별 평균 기준값 맵.
   final Map<MissionAxis, double?> baselines;
+
+  /// 사용자가 선택한 미션 템플릿 ID 목록. (최대 2개)
   final List<String> selectedMissionIds;
+
+  /// 위치 권한 확인 및 세션 생성 진행 중 여부.
   final bool isLoading;
 
   const SessionStartState({
@@ -43,6 +54,7 @@ class SessionStartState {
     );
   }
 
+  /// 미션 템플릿([template])의 최근 기준값이 있으면 평균 수치를, 없으면 기본 축 설명을 반환합니다.
   String getMissionDescription(MissionTemplate template) {
     final baseline = baselines[template.axis];
     if (baseline == null) {
@@ -72,7 +84,9 @@ class SessionStartState {
   }
 }
 
-class SessionStartViewModel extends Notifier<SessionStartState> {
+/// 세션 시작 전 활동 종목 선택, 미션 최대 2개 선택, 최근 기준값 산출 및 세션 시작을 담당하는 ViewModel입니다.
+final class SessionStartViewModel extends Notifier<SessionStartState> {
+  // 최근 완료 세션 목록에서 각 미션 축별 평균 기준값을 계산합니다.
   Map<MissionAxis, double?> _calculateBaselines(
     ActivityType activityType,
     List<SessionResult> results,
@@ -151,6 +165,7 @@ class SessionStartViewModel extends Notifier<SessionStartState> {
     return baselines;
   }
 
+  // 선택된 활동 종목([type])의 최근 5회 기록을 조회해 미션 기준값을 비동기로 갱신합니다.
   Future<void> _loadBaselines(ActivityType type) async {
     final user = await ref.read(authViewModelProvider.future);
     if (user == null) {
@@ -191,6 +206,7 @@ class SessionStartViewModel extends Notifier<SessionStartState> {
     );
   }
 
+  /// 활동 종목([type])을 변경하고 해당 종목의 미션 목록과 최근 기준값을 새로 불러옵니다.
   void setActivityType(ActivityType type) {
     if (state.activityType == type) {
       return;
@@ -203,6 +219,7 @@ class SessionStartViewModel extends Notifier<SessionStartState> {
     _loadBaselines(type);
   }
 
+  /// 미션([templateId]) 선택 상태를 토글합니다. (최대 2개까지 유지하며 초과 시 가장 먼저 선택한 항목 해제)
   void toggleMission(String templateId) {
     final selected = List<String>.from(state.selectedMissionIds);
     if (selected.contains(templateId)) {
@@ -216,6 +233,7 @@ class SessionStartViewModel extends Notifier<SessionStartState> {
     state = state.copyWith(selectedMissionIds: selected);
   }
 
+  /// 위치 권한을 확인한 뒤 선택된 미션과 기준값을 포함해 신규 [TrackingSession]을 시작합니다.
   Future<Result<TrackingSession>> startSession() async {
     state = state.copyWith(isLoading: true);
 
@@ -263,6 +281,7 @@ class SessionStartViewModel extends Notifier<SessionStartState> {
   }
 }
 
+/// [SessionStartViewModel] 상태를 제공하는 자동 해제 [NotifierProvider].
 final sessionStartViewModelProvider =
     NotifierProvider.autoDispose<SessionStartViewModel, SessionStartState>(() {
       return SessionStartViewModel();

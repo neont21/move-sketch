@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../data/repositories/session_result/session_result_repository.dart';
 import '../../../domain/models/session/session_result.dart';
@@ -10,11 +12,19 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 운동 기록 상세 화면의 세션 결과, 최신 기록 여부 및 저장·다운로드 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class HistoryDetailsState {
+final class HistoryDetailsState {
+  /// 화면에 표시할 완료된 운동 세션 결과.
   final SessionResult sessionResult;
+
+  /// 사용자의 가장 최근 운동 기록인지 여부.
   final bool isLatest;
+
+  /// 비공개 메모 저장 요청 진행 중 여부.
   final bool isSavingMemo;
+
+  /// 완성 스케치 이미지 갤러리 저장 진행 중 여부.
   final bool isDownloadingImage;
 
   const HistoryDetailsState({
@@ -39,17 +49,20 @@ class HistoryDetailsState {
   }
 }
 
-class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
+/// 특정 운동 세션([sessionId])의 상세 기록 조회, 위치 태그 보정, 비공개 메모 저장 및 이미지 다운로드를 담당하는 ViewModel입니다.
+final class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
+  /// 조회 대상 운동 세션 식별자.
   final String sessionId;
 
   HistoryDetailsViewModel(this.sessionId);
 
+  // 세션 결과에 유효한 행정구역 태그가 누락된 경우 역지오코딩을 수행해 태그를 보정하고 서버에 반영합니다.
   Future<SessionResult> _enrichLocationTags(
-      SessionResult sessionResult,
-      SessionResultRepository sessionResultRepository,
-      ) async {
+    SessionResult sessionResult,
+    SessionResultRepository sessionResultRepository,
+  ) async {
     if (sessionResult.locationTags.length == 3 &&
-        !sessionResult.locationTags.any((t) => t == '알 수 없는 위치')) {
+        !sessionResult.locationTags.any((tag) => tag == '알 수 없는 위치')) {
       return sessionResult;
     }
 
@@ -61,8 +74,7 @@ class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
         end: sessionResult.endLocation,
       );
 
-
-      if (tags.any((t) => t == '알 수 없는 위치')) {
+      if (tags.any((tag) => tag == '알 수 없는 위치')) {
         return sessionResult;
       }
 
@@ -117,6 +129,7 @@ class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
     );
   }
 
+  /// 현재 세션 결과의 비공개 메모([secretMemo])를 저장하고 상태를 갱신합니다.
   Future<Result<void>> updateSecretMemo(String secretMemo) async {
     final current = state.value;
     if (current == null) {
@@ -148,6 +161,7 @@ class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
     return result;
   }
 
+  /// 원격 스토리지에서 완성 스케치 이미지를 내려받아 기기 사진 보관함에 저장합니다.
   Future<Result<void>> downloadSketchImage() async {
     final current = state.value;
     if (current == null) {
@@ -196,6 +210,7 @@ class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
   }
 }
 
+/// 세션 ID([sessionId])별 [HistoryDetailsViewModel] 상태를 제공하는 자동 해제 패밀리 [AsyncNotifierProvider].
 final historyDetailsViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<HistoryDetailsViewModel, HistoryDetailsState, String>(
       (sessionId) => HistoryDetailsViewModel(sessionId),

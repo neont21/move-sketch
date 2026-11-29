@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/enums/activity_type.dart';
 import '../../../domain/models/session/session_result.dart';
@@ -8,10 +10,16 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 기록 탭의 월별 캘린더 기준 월, 해당 월의 세션 결과 목록 및 로딩 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class HistoryState {
+final class HistoryState {
+  /// 현재 캘린더가 표시 중인 연·월 기준일.
   final DateTime focusedMonth;
+
+  /// [focusedMonth]에 해당하는 완료된 운동 세션 결과 목록.
   final List<SessionResult> results;
+
+  /// 월 전환 시 목록 재조회 진행 중 여부.
   final bool isLoading;
 
   const HistoryState({
@@ -20,14 +28,16 @@ class HistoryState {
     this.isLoading = false,
   });
 
+  /// 해당 월에서 조깅 세션을 완료한 일 집합.
   Set<int> get dayJogging => results
-      .where((r) => r.activityType == ActivityType.jogging)
-      .map((r) => r.endedAt.day)
+      .where((result) => result.activityType == ActivityType.jogging)
+      .map((result) => result.endedAt.day)
       .toSet();
 
+  /// 해당 월에서 라이딩 세션을 완료한 일 집합.
   Set<int> get dayRiding => results
-      .where((r) => r.activityType == ActivityType.riding)
-      .map((r) => r.endedAt.day)
+      .where((result) => result.activityType == ActivityType.riding)
+      .map((result) => result.endedAt.day)
       .toSet();
 
   HistoryState copyWith({
@@ -43,7 +53,8 @@ class HistoryState {
   }
 }
 
-class HistoryViewModel extends AsyncNotifier<HistoryState> {
+/// 기록 탭의 월별 운동 기록 조회, 월 변경 및 기록 삭제를 담당하는 ViewModel입니다.
+final class HistoryViewModel extends AsyncNotifier<HistoryState> {
   @override
   Future<HistoryState> build() async {
     final user = await ref.watch(authViewModelProvider.future);
@@ -70,6 +81,7 @@ class HistoryViewModel extends AsyncNotifier<HistoryState> {
     }
   }
 
+  /// 캘린더 포커스 월을 [newMonth]로 변경하고 해당 월의 운동 기록을 조회합니다.
   Future<void> changeMonth(DateTime newMonth) async {
     final current = state.value;
     if (current == null) {
@@ -115,6 +127,7 @@ class HistoryViewModel extends AsyncNotifier<HistoryState> {
     }
   }
 
+  /// 지정된 운동 기록([sessionId])을 삭제하고 로컬 상태 목록에서 제거합니다. ([deletePostIfShared]가 `true`이면 공유 게시물도 함께 삭제)
   Future<Result<void>> deleteHistory(
     String sessionId, {
     required bool deletePostIfShared,
@@ -142,6 +155,7 @@ class HistoryViewModel extends AsyncNotifier<HistoryState> {
   }
 }
 
+/// [HistoryViewModel] 상태를 제공하는 전역 [AsyncNotifierProvider].
 final historyViewModelProvider =
     AsyncNotifierProvider<HistoryViewModel, HistoryState>(() {
       return HistoryViewModel();
