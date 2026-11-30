@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../domain/models/social/recommended_user.dart';
 import 'friendship_action_handler.dart';
 import 'user_card.dart';

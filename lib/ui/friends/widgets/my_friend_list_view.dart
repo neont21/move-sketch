@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/social/user.dart';
 import 'user_card.dart';
 

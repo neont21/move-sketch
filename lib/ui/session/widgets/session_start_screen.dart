@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+
 import '../../../domain/models/enums/activity_type.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/exceptions.dart';

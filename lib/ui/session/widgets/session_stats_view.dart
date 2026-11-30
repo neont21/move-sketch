@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/session/mission_instance.dart';
 
 class SessionStatsView extends StatelessWidget {

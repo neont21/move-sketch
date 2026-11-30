@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/social/user.dart';
 import '../../../utils/exceptions.dart';

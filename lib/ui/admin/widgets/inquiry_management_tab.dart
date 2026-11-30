@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../domain/models/enums/inquiry_status.dart';
 import '../../../domain/models/system/inquiry.dart';
 import '../../../utils/date_time_utils.dart';

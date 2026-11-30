@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/widgets/error_retry_view.dart';
 import '../../friends/widgets/friendship_action_handler.dart';
 import '../../friends/widgets/user_card.dart';

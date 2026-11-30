@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../domain/models/enums/notification_type.dart';
 import '../../../domain/models/social/app_notification.dart';
 import '../../../routing/routes.dart';

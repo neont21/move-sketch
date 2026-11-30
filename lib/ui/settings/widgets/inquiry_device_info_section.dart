@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/system/app_device_info.dart';
 
 class InquiryDeviceInfoSection extends StatelessWidget {

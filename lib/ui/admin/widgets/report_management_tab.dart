@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../domain/models/enums/report_status.dart';
 import '../../../domain/models/enums/report_type.dart';
 import '../../../domain/models/social/report.dart';

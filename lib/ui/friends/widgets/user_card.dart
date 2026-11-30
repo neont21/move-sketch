@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import 'user_card_trailing_action.dart';
 import '../../../domain/models/social/user.dart';
 import '../../../routing/routes.dart';

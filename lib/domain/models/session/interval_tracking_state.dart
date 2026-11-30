@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../enums/interval_phase.dart';
 
 /// 조깅 세션 중 인터벌 트레이닝(질주 및 회복) 구간 감지 상태를 추적하는 불변 모델입니다.

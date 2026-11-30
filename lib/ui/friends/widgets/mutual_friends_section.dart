@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/social/user.dart';
 import '../../core/widgets/user_avatar.dart';
 import 'user_list_dialog.dart';

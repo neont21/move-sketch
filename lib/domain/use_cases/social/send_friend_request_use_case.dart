@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import '../../../data/repositories/auth/auth_repository.dart';

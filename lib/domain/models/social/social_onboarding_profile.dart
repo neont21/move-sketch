@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 /// 소셜 로그인 신규 가입자가 온보딩 화면에서 입력한 초기 프로필 정보를 나타내는 불변 모델입니다.

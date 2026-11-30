@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../enums/activity_type.dart';
 import '../enums/mission_axis.dart';
 import '../enums/sketch_slot.dart';

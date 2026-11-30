@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../utils/validators.dart';
 
 class VersionDialogContentCard extends StatelessWidget {

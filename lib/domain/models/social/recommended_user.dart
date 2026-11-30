@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import 'user.dart';
 
 /// 함께 아는 친구 정보를 포함하여 추천되는 사용자 후보를 나타내는 불변 모델입니다.

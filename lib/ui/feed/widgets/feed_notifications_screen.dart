@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../domain/models/social/app_notification.dart';
 import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';

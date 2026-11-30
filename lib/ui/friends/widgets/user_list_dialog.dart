@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../domain/models/social/user.dart';
 import '../../../routing/routes.dart';
 import '../../core/widgets/user_avatar.dart';

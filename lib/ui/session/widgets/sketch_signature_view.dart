@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
+
 import '../../../utils/polyline_utils.dart';
 import 'sketch_signature_painter.dart';
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/fixed/mission_template.dart';
 
 class MissionCard extends StatelessWidget {
