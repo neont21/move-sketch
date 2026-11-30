@@ -37,7 +37,7 @@ enum CharacterType {
 
   /// 문자열 [value]와 식별자([id])를 매칭하여 [CharacterType]을 반환합니다.
   ///
-  /// 일치하는 항목이 없거나 [value]가 null인 경우 [CharacterType.bear]를 반환합니다.
+  /// 일치하는 항목이 없거나 [value]가 `null`인 경우 [CharacterType.bear]를 반환합니다.
   static CharacterType fromString(String? value) {
     return CharacterType.values.firstWhere(
           (character) => character.id == value?.toLowerCase(),

@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
+
 import '../../../config/assets.dart';
 import '../enums/activity_type.dart';
 import '../enums/character_type.dart';
@@ -297,7 +299,7 @@ class SketchPartsCatalog {
     ),
   ];
 
-  /// 파츠 식별자 [id]와 일치하는 [SketchPart]를 검색하여 반환하며, 없는 경우 null을 반환합니다.
+  /// 파츠 식별자 [id]와 일치하는 [SketchPart]를 검색하여 반환하며, 없는 경우 `null`을 반환합니다.
   static SketchPart? findById(String id) {
     try {
       return allParts.firstWhere((part) => part.id == id);
@@ -308,7 +310,7 @@ class SketchPartsCatalog {
 
   /// 지정된 레이어 [slot], 달성 [tier], [activityType] 조건에 부합하는 파츠를 선별하여 반환합니다.
   ///
-  /// 매칭되는 후보가 2개 이상인 경우 무작위로 하나를 선정하여 반환하며, 없으면 null을 반환합니다.
+  /// 매칭되는 후보가 2개 이상인 경우 무작위로 하나를 선정하여 반환하며, 없으면 `null`을 반환합니다.
   static SketchPart? getPartForSlotAndTier({
     required SketchSlot slot,
     required int tier,

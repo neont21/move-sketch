@@ -14,16 +14,16 @@ final class LocationPoint {
   /// 경도 좌표. (WGS84 도 단위)
   final double longitude;
 
-  /// 해발 고도. (미터 단위, 수신 불가 시 null)
+  /// 해발 고도. (미터 단위, 수신 불가 시 `null`)
   final double? altitude;
 
-  /// 이동 속도. (초당 미터 m/s 단위, 수신 불가 시 null)
+  /// 이동 속도. (초당 미터 m/s 단위, 수신 불가 시 `null`)
   final double? speed;
 
-  /// 이동 방위각. (북쪽 기준 0~360도, 수신 불가 시 null)
+  /// 이동 방위각. (북쪽 기준 0~360도, 수신 불가 시 `null`)
   final double? heading;
 
-  /// 위치 측정 수평 정확도 반경. (미터 단위, 수신 불가 시 null)
+  /// 위치 측정 수평 정확도 반경. (미터 단위, 수신 불가 시 `null`)
   final double? accuracy;
 
   /// 위치 데이터가 측정된 일시.
@@ -42,7 +42,7 @@ final class LocationPoint {
   /// 지도 렌더링을 위해 좌표 정보를 [LatLng] 객체로 변환합니다.
   LatLng toLatLng() => LatLng(latitude, longitude);
 
-  /// 시속 단위로 환산된 이동 속도. (km/h, speed가 null인 경우 null)
+  /// 시속 단위로 환산된 이동 속도. (km/h, speed가 `null`인 경우 `null`)
   double? get speedInKmh => speed != null ? speed! * 3.6 : null;
 
   Map<String, dynamic> toMap() {

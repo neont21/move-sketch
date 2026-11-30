@@ -20,7 +20,7 @@ enum ActivityType {
 
   /// 문자열 [value]를 대소문자 구분 없이 매칭하여 [ActivityType]으로 변환합니다.
   ///
-  /// 일치하는 항목이 없거나 [value]가 null인 경우 [ActivityType.jogging]을 반환합니다.
+  /// 일치하는 항목이 없거나 [value]가 `null`인 경우 [ActivityType.jogging]을 반환합니다.
   static ActivityType fromString(String? value) {
     return ActivityType.values.firstWhere(
       (type) => type.name.toLowerCase() == value?.toLowerCase(),

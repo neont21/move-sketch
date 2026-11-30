@@ -16,7 +16,7 @@ enum ReportStatus {
 
   /// 문자열 [value]를 대소문자 구분 없이 매칭하여 [ReportStatus]로 변환합니다.
   ///
-  /// 일치하는 항목이 없거나 [value]가 null인 경우 [ReportStatus.unconfirmed]를 반환합니다.
+  /// 일치하는 항목이 없거나 [value]가 `null`인 경우 [ReportStatus.unconfirmed]를 반환합니다.
   static ReportStatus fromString(String? value) {
     return ReportStatus.values.firstWhere(
       (status) => status.name.toLowerCase() == value?.toLowerCase(),

@@ -9,7 +9,7 @@ enum FriendshipStatus {
 
   /// 문자열 [value]를 대소문자 구분 없이 매칭하여 [FriendshipStatus]로 변환합니다.
   ///
-  /// 일치하는 항목이 없거나 [value]가 null인 경우 [FriendshipStatus.pending]을 반환합니다.
+  /// 일치하는 항목이 없거나 [value]가 `null`인 경우 [FriendshipStatus.pending]을 반환합니다.
   static FriendshipStatus fromString(String? value) {
     return FriendshipStatus.values.firstWhere(
       (status) => status.name.toLowerCase() == value?.toLowerCase(),
