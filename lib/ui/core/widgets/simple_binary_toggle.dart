@@ -3,9 +3,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// 햅틱 피드백과 탭/드래그 제스처 보정을 지원하는 온/오프 토글 스위치 위젯입니다.
 class SimpleBinaryToggle extends StatefulWidget {
+  /// 현재 스위치의 활성화 상태.
   final bool toggle;
+
+  /// 토글 상태가 변경될 때 호출되는 콜백.
   final ValueChanged<bool> onChanged;
+
   const SimpleBinaryToggle({
     super.key,
     required this.toggle,
@@ -21,6 +26,7 @@ class _SimpleBinaryToggleState extends State<SimpleBinaryToggle> {
   Offset? _pointerDownPosition;
   bool _isDragging = false;
 
+  // 단일 터치 포인터 추적 상태와 드래그 판별 플래그를 초기화합니다.
   void _resetPointerState() {
     _activePointerId = null;
     _pointerDownPosition = null;

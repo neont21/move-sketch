@@ -1,12 +1,24 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../../utils/image_provider_utils.dart';
 
+/// 사용자 프로필 이미지, 탈퇴 기본 이미지 또는 아이디 해시 기반 기본 발바닥 아바타를 표시하는 원형 아바타 위젯입니다.
 class UserAvatar extends StatelessWidget {
+  /// 기본 아바타 색상 시드 생성과 탈퇴 계정 판별에 사용하는 사용자 아이디.
   final String username;
+
+  /// 원격 프로필 이미지 URL.
   final String? imageUrl;
+
+  /// 아바타 원의 반지름.
   final double radius;
+
+  /// 아바타 탭 시 실행할 콜백. (탈퇴 계정은 탭 비활성화)
   final VoidCallback? onTap;
+
+  /// 탈퇴 처리된 계정 여부.
   final bool isDeleted;
 
   const UserAvatar({
@@ -20,10 +32,11 @@ class UserAvatar extends StatelessWidget {
 
   bool get _isDeletedUser => isDeleted || username.startsWith('deleted_');
 
+  // 사용자 아이디를 기반으로 일관된 그라데이션 시드를 생성하기 위한 FNV-1a 32비트 해시 함수입니다.
   static int _deterministicHash(String text) {
     var hash = 0x811c9dc5;
-    for (var i = 0; i < text.length; i++) {
-      hash ^= text.codeUnitAt(i);
+    for (var index = 0; index < text.length; index++) {
+      hash ^= text.codeUnitAt(index);
       hash = (hash * 0x01000193) & 0xFFFFFFFF;
     }
     return hash;
@@ -69,6 +82,7 @@ class UserAvatar extends StatelessWidget {
     return avatar;
   }
 
+  // 프로필 이미지가 없거나 로드에 실패했을 때 아이디 해시 기반 파스텔 그라데이션 발바닥 아바타를 생성합니다.
   Widget _buildPawAvatar(double diameter) {
     final seed = _deterministicHash(username.isEmpty ? 'guest' : username);
     final random = Random(seed);
@@ -78,7 +92,7 @@ class UserAvatar extends StatelessWidget {
     final color1 = HSLColor.fromAHSL(1.0, hue1, 0.55, 0.82).toColor();
     final color2 = HSLColor.fromAHSL(1.0, hue2, 0.65, 0.72).toColor();
 
-    final gradAngle = random.nextDouble() * pi * 2;
+    final gradientAngle = random.nextDouble() * pi * 2;
 
     final rotation = (random.nextDouble() - 0.5) * 0.7;
     final scale = 0.90 + random.nextDouble() * 0.15;
@@ -89,8 +103,8 @@ class UserAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          begin: Alignment(cos(gradAngle), sin(gradAngle)),
-          end: Alignment(-cos(gradAngle), -sin(gradAngle)),
+          begin: Alignment(cos(gradientAngle), sin(gradientAngle)),
+          end: Alignment(-cos(gradientAngle), -sin(gradientAngle)),
           colors: [color1, color2],
         ),
       ),

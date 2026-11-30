@@ -1,12 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../../../domain/models/system/app_version_policy.dart';
 import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../../utils/url_launcher_utils.dart';
 
+/// 원격 앱 버전 정책에 따라 선택적 또는 강제 업데이트 안내와 스토어 이동을 제공하는 다이얼로그 위젯입니다.
 class UpdateDialog extends StatelessWidget {
+  /// 다이얼로그에 표시할 최신 앱 버전 정책.
   final AppVersionPolicy policy;
+
+  /// 뒤로가기 및 닫기를 차단하는 강제 업데이트 여부.
   final bool isForceUpdate;
 
   const UpdateDialog({
@@ -15,6 +20,7 @@ class UpdateDialog extends StatelessWidget {
     required this.isForceUpdate,
   });
 
+  // 현재 플랫폼에 맞는 스토어 URL을 실행하고, 실패 시 스낵바로 오류를 안내합니다.
   Future<void> _handleUpdate(BuildContext context) async {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final messenger = ScaffoldMessenger.of(context);

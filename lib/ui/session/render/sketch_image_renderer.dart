@@ -1,10 +1,15 @@
 import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
+
 import '../../../config/assets.dart';
 import '../../../domain/models/fixed/sketch_composition.dart';
 
+/// [SketchComposition]의 레이어별 파츠 이미지를 오프스크린 캔버스에 합성해 PNG 바이트로 렌더링하는 렌더러 클래스입니다.
 class SketchImageRenderer {
   const SketchImageRenderer();
+
+  /// [composition]에 정의된 파츠를 순서대로 합성해 지정된 크기([width] x [height])의 PNG 이미지 바이트를 반환합니다. (렌더링된 파츠가 없으면 [Assets.sampleSketch]로 폴백)
   Future<Uint8List?> renderSketch({
     required SketchComposition composition,
     double width = 512,
@@ -23,13 +28,13 @@ class SketchImageRenderer {
         );
         final frame = await codec.getNextFrame();
         final image = frame.image;
-        final src = Rect.fromLTWH(
+        final sourceRect = Rect.fromLTWH(
           0,
           0,
           image.width.toDouble(),
           image.height.toDouble(),
         );
-        final dst = Rect.fromLTWH(0, 0, width, height);
+        final destinationRect = Rect.fromLTWH(0, 0, width, height);
 
         final basePaint = ui.Paint()..isAntiAlias = true;
         if (part.supportsTint &&
@@ -42,18 +47,19 @@ class SketchImageRenderer {
               ui.BlendMode.color,
             );
 
-          canvas.saveLayer(dst, basePaint);
+          // 알파 채널이 없는 색상 블렌딩 시 투명 영역이 채워지지 않도록 별도 레이어에서 dstIn 마스킹을 수행합니다.
+          canvas.saveLayer(destinationRect, basePaint);
 
-          canvas.drawImageRect(image, src, dst, tintPaint);
+          canvas.drawImageRect(image, sourceRect, destinationRect, tintPaint);
 
           final maskPaint = ui.Paint()
             ..isAntiAlias = true
             ..blendMode = ui.BlendMode.dstIn;
-          canvas.drawImageRect(image, src, dst, maskPaint);
+          canvas.drawImageRect(image, sourceRect, destinationRect, maskPaint);
 
           canvas.restore();
         } else {
-          canvas.drawImageRect(image, src, dst, basePaint);
+          canvas.drawImageRect(image, sourceRect, destinationRect, basePaint);
         }
         drawnAny = true;
       } catch (_) {
@@ -69,8 +75,10 @@ class SketchImageRenderer {
       }
     }
     final picture = recorder.endRecording();
-    final img = await picture.toImage(width.toInt(), height.toInt());
-    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    final renderedImage = await picture.toImage(width.toInt(), height.toInt());
+    final byteData = await renderedImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     return byteData?.buffer.asUint8List();
   }
 }

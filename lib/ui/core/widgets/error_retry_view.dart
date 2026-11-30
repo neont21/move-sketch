@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../../../utils/exceptions.dart';
 
+/// 오류 안내 문구와 선택적 재시도 버튼을 중앙에 배치하는 공용 오류 상태 위젯입니다.
 class ErrorRetryView extends StatelessWidget {
+  /// 화면에 표시할 오류 안내 메시지.
   final String errorMessage;
+
+  /// 재시도 버튼을 눌렀을 때 실행할 콜백.
   final VoidCallback? onRetry;
+
+  /// 재시도 버튼에 표시할 문구.
   final String retryButtonText;
 
   const ErrorRetryView({
@@ -13,6 +20,7 @@ class ErrorRetryView extends StatelessWidget {
     this.retryButtonText = '다시 시도',
   });
 
+  /// 예외 객체([error])에서 사용자 안내 메시지를 추출하고, [NotFoundException]이 아닌 경우에만 재시도 버튼을 노출하는 [ErrorRetryView]를 생성합니다.
   factory ErrorRetryView.fromError({
     Key? key,
     required Object error,
@@ -52,10 +60,7 @@ class ErrorRetryView extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              OutlinedButton(
-                onPressed: onRetry,
-                child: Text(retryButtonText),
-              ),
+              OutlinedButton(onPressed: onRetry, child: Text(retryButtonText)),
             ],
           ],
         ),

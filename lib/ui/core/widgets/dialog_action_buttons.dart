@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 
+/// 다이얼로그 하단에 취소 버튼과 확인 버튼을 균등 너비로 배치하는 공용 액션 버튼 위젯입니다.
 class DialogActionButtons extends StatelessWidget {
+  /// 취소 버튼에 표시할 문구.
   final String cancelText;
+
+  /// 확인 버튼에 표시할 문구.
   final String confirmText;
+
+  /// 취소 버튼을 눌렀을 때 실행할 콜백.
   final VoidCallback onCancel;
+
+  /// 확인 버튼을 눌렀을 때 실행할 콜백.
   final VoidCallback onConfirm;
+
+  /// 확인 버튼의 배경 색상.
   final Color? confirmColor;
 
   const DialogActionButtons({
@@ -45,7 +55,6 @@ class DialogActionButtons extends StatelessWidget {
             ),
           ),
         ),
-        // 확인/실행 버튼
         Expanded(
           child: SizedBox(
             height: 40,
