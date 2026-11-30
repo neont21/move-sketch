@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/social/sketch_post.dart';
 import '../../../domain/models/social/user.dart';
@@ -8,11 +10,19 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 내 프로필 탭에 표시할 사용자 정보, 친구 수, 작성한 스케치 목록 및 처리 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class MyProfileState {
+final class MyProfileState {
+  /// 현재 로그인된 사용자 프로필 정보.
   final User user;
+
+  /// 현재 사용자의 총 친구 수.
   final int friendCount;
+
+  /// 현재 사용자가 피드에 공유한 스케치 게시물 목록.
   final List<SketchPost> sketches;
+
+  /// 프로필 수정 등 비동기 작업 진행 중 여부.
   final bool isProcessing;
 
   const MyProfileState({
@@ -37,7 +47,8 @@ class MyProfileState {
   }
 }
 
-class MyProfileViewModel extends AsyncNotifier<MyProfileState> {
+/// 나 탭의 내 프로필 정보, 친구 수 및 내가 공유한 스케치 게시물 목록을 불러오는 ViewModel입니다.
+final class MyProfileViewModel extends AsyncNotifier<MyProfileState> {
   @override
   Future<MyProfileState> build() async {
     final currentUser = await ref.watch(authViewModelProvider.future);
@@ -71,6 +82,7 @@ class MyProfileViewModel extends AsyncNotifier<MyProfileState> {
   }
 }
 
+/// [MyProfileViewModel] 상태를 제공하는 자동 해제 [AsyncNotifierProvider].
 final myProfileViewModelProvider =
     AsyncNotifierProvider.autoDispose<MyProfileViewModel, MyProfileState>(() {
       return MyProfileViewModel();

@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/enums/friendship_status.dart';
 import '../../../domain/models/social/friendship.dart';
@@ -10,14 +12,28 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 다른 사용자 프로필 화면의 대상 사용자, 친구 관계, 함께 아는 친구, 공유 스케치 및 차단 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class UserProfileState {
+final class UserProfileState {
+  /// 조회 대상 사용자 프로필 정보.
   final User user;
+
+  /// 현재 로그인된 본인 UID.
   final String currentUserId;
+
+  /// 두 사용자 간의 친구 관계 문서.
   final Friendship? friendship;
+
+  /// 본인과 대상 사용자가 함께 아는 친구 목록.
   final List<UserSummary> mutualFriends;
+
+  /// 대상 사용자가 공유한 스케치 게시물 목록.
   final List<SketchPost> sketches;
+
+  /// 본인이 대상 사용자를 차단한 상태인지 여부.
   final bool isBlocked;
+
+  /// 친구 요청·수락·차단 등 액션 진행 중 여부.
   final bool isProcessing;
 
   const UserProfileState({
@@ -30,13 +46,18 @@ class UserProfileState {
     this.isProcessing = false,
   });
 
+  /// 대상 사용자와 수락된 친구 관계인지 여부.
   bool get isFriend => friendship?.status == FriendshipStatus.accepted;
+
+  /// 본인이 대상 사용자를 관심 친구로 지정했는지 여부.
   bool get isFavorite => friendship?.isFavoriteOf(currentUserId) ?? false;
 
+  /// 본인이 대상 사용자에게 친구 요청을 보낸 대기 상태인지 여부.
   bool get isSentRequest =>
       friendship?.status == FriendshipStatus.pending &&
       friendship?.requesterId == currentUserId;
 
+  /// 대상 사용자로부터 친구 요청을 받은 대기 상태인지 여부.
   bool get isReceivedRequest =>
       friendship?.status == FriendshipStatus.pending &&
       friendship?.receiverId == currentUserId;
@@ -62,7 +83,9 @@ class UserProfileState {
   }
 }
 
-class UserProfileViewModel extends AsyncNotifier<UserProfileState> {
+/// 특정 아이디([targetUsername]) 사용자의 프로필, 관계 상태, 함께 아는 친구 및 관심 친구 토글을 담당하는 ViewModel입니다.
+final class UserProfileViewModel extends AsyncNotifier<UserProfileState> {
+  /// 조회 대상 사용자 아이디.
   final String targetUsername;
 
   UserProfileViewModel(this.targetUsername);
@@ -139,6 +162,7 @@ class UserProfileViewModel extends AsyncNotifier<UserProfileState> {
     );
   }
 
+  /// 대상 친구에 대한 관심 친구 알림 설정을 토글하고 로컬 관계 상태를 갱신합니다.
   Future<void> toggleFavoriteFriend() async {
     final current = state.value;
     if (current == null || !current.isFriend) {
@@ -173,6 +197,7 @@ class UserProfileViewModel extends AsyncNotifier<UserProfileState> {
   }
 }
 
+/// 대상 아이디([username])별 [UserProfileViewModel] 상태를 제공하는 자동 해제 패밀리 [AsyncNotifierProvider].
 final userProfileViewModelProvider = AsyncNotifierProvider.autoDispose
     .family<UserProfileViewModel, UserProfileState, String>(
       (username) => UserProfileViewModel(username),

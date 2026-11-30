@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../config/dependencies.dart';
 import '../../../domain/models/social/recommended_user.dart';
 import '../../../domain/models/social/user.dart';
@@ -8,15 +10,31 @@ import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 
+/// 사용자 검색 화면의 추천 친구, 검색 결과, 관계 집합 및 검색 상태를 보관하는 불변 상태 모델입니다.
 @immutable
-class UserSearchState {
+final class UserSearchState {
+  /// 함께 아는 친구 기반 추천 사용자 목록.
   final List<RecommendedUser> recommendedUsers;
+
+  /// 아이디 검색어([searchQuery])에 매칭된 사용자 요약 목록.
   final List<UserSummary> searchResults;
+
+  /// 이미 친구 관계인 사용자 UID 집합.
   final Set<String> friendIds;
+
+  /// 내가 친구 요청을 보낸 상태인 사용자 UID 집합.
   final Set<String> sentRequestIds;
+
+  /// 나에게 친구 요청을 보낸 상태인 사용자 UID 집합.
   final Set<String> receivedRequestIds;
+
+  /// 현재 입력된 검색어.
   final String searchQuery;
+
+  /// 검색 API 요청 진행 중 여부.
   final bool isSearching;
+
+  /// 친구 요청·수락·거절 등 액션 처리 중 여부.
   final bool isProcessing;
 
   const UserSearchState({
@@ -53,7 +71,8 @@ class UserSearchState {
   }
 }
 
-class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
+/// 친구 추천 목록 로딩, 아이디 기반 사용자 검색 및 친구 관계 집합 동기화를 담당하는 ViewModel입니다.
+final class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
   @override
   Future<UserSearchState> build() async {
     final user = await ref.watch(authViewModelProvider.future);
@@ -75,7 +94,7 @@ class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
       friendshipRepository.getReceivedFriendRequests(user.uid),
     ).wait;
 
-    final recommentedUsers = switch (recommendedResult) {
+    final recommendedUsers = switch (recommendedResult) {
       Ok(:final value) => value,
       Error(:final error) => throw error,
     };
@@ -97,12 +116,13 @@ class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
 
     return UserSearchState(
       friendIds: friendIds,
-      recommendedUsers: recommentedUsers,
+      recommendedUsers: recommendedUsers,
       sentRequestIds: sentRequestIds,
       receivedRequestIds: receivedRequestIds,
     );
   }
 
+  /// 검색어([query])로 사용자를 조회하며, 빈 문자열이면 검색 결과 상태를 초기화합니다.
   Future<Result<void>> search(String query) async {
     final current = state.value;
     if (current == null) {
@@ -152,6 +172,7 @@ class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
     }
   }
 
+  /// 친구·요청·추천 목록을 서버에서 다시 조회해 버튼 표시용 관계 집합을 최신화합니다.
   Future<void> refreshFriendshipStatus() async {
     final current = state.value;
     if (current == null) {
@@ -208,6 +229,7 @@ class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
   }
 }
 
+/// [UserSearchViewModel] 상태를 제공하는 자동 해제 [AsyncNotifierProvider].
 final userSearchViewModelProvider =
     AsyncNotifierProvider.autoDispose<UserSearchViewModel, UserSearchState>(() {
       return UserSearchViewModel();
