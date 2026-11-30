@@ -135,7 +135,8 @@ abstract final class Validators {
     final Uri? parsedUri = Uri.tryParse(trimmedUrl);
     if (parsedUri == null ||
         (parsedUri.scheme != 'http' && parsedUri.scheme != 'https') ||
-        !parsedUri.hasAuthority) {
+        !parsedUri.hasAuthority ||
+        parsedUri.host.isEmpty) {
       return 'http:// 또는 https:// 로 시작하는 올바른 URL을 입력해 주세요.';
     }
     return null;
