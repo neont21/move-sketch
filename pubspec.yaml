@@ -153,9 +153,9 @@ flutter:
   fonts:
     - family: NotoSansKR
       fonts:
-        - asset: assets/fonts/NotoSansKr-Regular.ttf
+        - asset: assets/fonts/NotoSansKR-Regular.ttf
           weight: 400
-        - asset: assets/fonts/NotoSansKr-Bold.ttf
+        - asset: assets/fonts/NotoSansKR-Bold.ttf
           weight: 700
     - family: NanumHandWriting
       fonts:
