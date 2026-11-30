@@ -83,6 +83,7 @@ dev_dependencies:
   build_runner: ^2.15.1
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
+  mocktail: ^1.0.5
 
 flutter_launcher_icons:
   android: true
