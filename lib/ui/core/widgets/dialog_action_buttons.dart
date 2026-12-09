@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 다이얼로그 하단에 취소 버튼과 확인 버튼을 균등 너비로 배치하는 공용 액션 버튼 위젯입니다.
 class DialogActionButtons extends StatelessWidget {

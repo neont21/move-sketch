@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [BuildContext]에서 [ActivityColors] 테마 확장에 간편하게 접근하기 위한 확장입니다.
 extension ActivityColorsBuildContext on BuildContext {

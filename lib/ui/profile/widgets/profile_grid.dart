@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/social/sketch_post.dart';
 import '../../../utils/image_provider_utils.dart';

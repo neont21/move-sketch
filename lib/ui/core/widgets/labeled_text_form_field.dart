@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 라벨, 힌트, 비밀번호 표시 토글 및 유효성 검증을 지원하는 앱 표준 [TextFormField] 래퍼 위젯입니다.
 class LabeledTextFormField extends StatelessWidget {

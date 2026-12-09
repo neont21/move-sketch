@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 태블릿·웹 등 넓은 화면에서 콘텐츠 최대 너비를 제한하고 중앙 정렬하는 반응형 컨테이너 위젯입니다.
 class ResponsiveContainer extends StatelessWidget {

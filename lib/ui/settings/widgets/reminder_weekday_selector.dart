@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReminderWeekdaySelector extends StatelessWidget {
   final Set<int> selectedSet;
