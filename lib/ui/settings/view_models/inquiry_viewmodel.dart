@@ -81,7 +81,7 @@ final class InquiryViewModel extends Notifier<InquiryState> {
 
   @override
   InquiryState build() {
-    _loadDeviceInfo();
+    Future.microtask(_loadDeviceInfo);
 
     return const InquiryState(isLoadingDeviceInfo: true);
   }
