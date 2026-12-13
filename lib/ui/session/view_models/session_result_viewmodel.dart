@@ -220,7 +220,7 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
       return const Result.ok(null);
     } on GalException catch (e) {
       final message = switch (e.type) {
-        GalExceptionType.accessDenied =>
+        GalExceptionType.permissionDenied =>
           '사진 보관함 접근 권한이 거부되었습니다. 설정에서 권한을 허용해 주세요.',
         GalExceptionType.notEnoughSpace => '기기 저장 공간이 부족합니다.',
         _ => '스케치 이미지를 앨범에 저장하지 못했습니다.',

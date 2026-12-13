@@ -307,16 +307,37 @@ class $TrackingSessionsTableTable extends TrackingSessionsTable
 
 class TrackingSessionsTableData extends DataClass
     implements Insertable<TrackingSessionsTableData> {
+  /// 운동 세션 고유 식별자. (기본키)
   final String id;
+
+  /// 운동을 수행 중인 사용자의 고유 식별자.
   final String userId;
+
+  /// 운동 활동 종목.
   final ActivityType activityType;
+
+  /// 현재 세션의 기록 상태.
   final SessionStatus status;
+
+  /// 운동 세션이 최초 시작된 일시.
   final DateTime startedAt;
+
+  /// 일시정지를 포함한 세션 전체 경과 시간. (초 단위)
   final int elapsedDurationSeconds;
+
+  /// 일시정지를 제외한 순수 이동 활동 시간. (초 단위)
   final int movingDurationSeconds;
+
+  /// 현재까지 누적된 총 이동 거리. (미터 단위)
   final double distanceInMeters;
+
+  /// 현재까지 소모된 추정 칼로리. (kcal)
   final int caloriesBurned;
+
+  /// 조깅 세션의 현재까지 1km당 평균 페이스. (초 단위)
   final int? averagePaceInSeconds;
+
+  /// 라이딩 세션의 현재까지 평균 이동 시속. (km/h 단위)
   final double? averageSpeedKmh;
   const TrackingSessionsTableData({
     required this.id,
@@ -938,12 +959,25 @@ class $LocationPointsTableTable extends LocationPointsTable
 
 class LocationPointsTableData extends DataClass
     implements Insertable<LocationPointsTableData> {
+  /// 좌표 삽입 순서를 보장하는 자동 증가 기본키.
   final int sequenceId;
+
+  /// 소속 운동 세션의 외래키. (세션 삭제 시 CASCADE 연쇄 삭제)
   final String sessionId;
+
+  /// 위도 좌표. (WGS84 도 단위)
   final double latitude;
+
+  /// 경도 좌표. (WGS84 도 단위)
   final double longitude;
+
+  /// 위치 좌표가 측정된 일시.
   final DateTime timestamp;
+
+  /// 해발 고도. (미터 단위)
   final double? altitude;
+
+  /// 이동 속도. (초당 미터 m/s 단위)
   final double? speed;
   const LocationPointsTableData({
     required this.sequenceId,
@@ -1430,13 +1464,28 @@ class $MissionInstancesTableTable extends MissionInstancesTable
 
 class MissionInstancesTableData extends DataClass
     implements Insertable<MissionInstancesTableData> {
+  /// 미션 인스턴스 고유 식별자. (기본키)
   final String id;
+
+  /// 소속 운동 세션의 외래키. (세션 삭제 시 CASCADE 연쇄 삭제)
   final String sessionId;
+
+  /// 기반이 되는 미션 템플릿 식별자.
   final String missionTemplateId;
+
+  /// 미션 성과 평가 축.
   final MissionAxis axis;
+
+  /// 상대적 평가에 사용되는 세션 시작 기준값.
   final double? baselineValue;
+
+  /// 현재 세션에서 누적 기록된 측정값.
   final double currentValue;
+
+  /// 현재 측정값 기준으로 달성된 최고 티어 단계.
   final int achievedTier;
+
+  /// 달성한 티어에 따라 해금된 스케치 파츠 식별자.
   final String? partId;
   const MissionInstancesTableData({
     required this.id,
@@ -2005,14 +2054,31 @@ class $OfflineSessionQueueTableTable extends OfflineSessionQueueTable
 
 class OfflineSessionQueueTableData extends DataClass
     implements Insertable<OfflineSessionQueueTableData> {
+  /// 대기 작업 고유 식별자. (완료된 세션 ID와 동일, 기본키)
   final String id;
+
+  /// 세션을 소유한 사용자의 고유 식별자.
   final String userId;
+
+  /// 직렬화된 `SessionResult` JSON 문자열.
   final String sessionResultJson;
+
+  /// 로컬 파일 시스템에 임시 저장된 완성 스케치 이미지 파일 경로.
   final String sketchImagePath;
+
+  /// 대기 작업이 큐에 적재된 일시.
   final DateTime createdAt;
+
+  /// 원격 동기화 진행 상태.
   final SyncStatus syncStatus;
+
+  /// 동기화 실패 후 재시도한 누적 횟수.
   final int retryCount;
+
+  /// 가장 최근에 동기화를 시도한 일시.
   final DateTime? lastAttemptedAt;
+
+  /// 최근 동기화 시도 실패 시 발생한 오류 메시지.
   final String? errorMessage;
   const OfflineSessionQueueTableData({
     required this.id,
@@ -2517,10 +2583,19 @@ class $VisitedGeohashesTableTable extends VisitedGeohashesTable
 
 class VisitedGeohashesTableData extends DataClass
     implements Insertable<VisitedGeohashesTableData> {
+  /// Geohash Base32 격자 코드. (복합 기본키)
   final String geohash;
+
+  /// 방문한 사용자의 고유 식별자. (복합 기본키)
   final String userId;
+
+  /// 해당 타일을 최초로 방문한 일시.
   final DateTime firstVisitedAt;
+
+  /// 해당 타일을 가장 최근에 방문한 일시.
   final DateTime lastVisitedAt;
+
+  /// 해당 타일에 누적 방문한 총 세션 횟수.
   final int visitCount;
   const VisitedGeohashesTableData({
     required this.geohash,
@@ -3293,10 +3368,11 @@ class $$TrackingSessionsTableTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (locationPointsTableRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TrackingSessionsTableData,
                           $TrackingSessionsTableTable,
-                          LocationPointsTableData
+                          LocationPointsTableData,
+                          $LocationPointsTableTable
                         >(
                           currentTable: table,
                           referencedTable:
@@ -3308,17 +3384,16 @@ class $$TrackingSessionsTableTableTableManager
                                 table,
                                 p0,
                               ).locationPointsTableRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.sessionId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
                           typedResults: items,
                         ),
                       if (missionInstancesTableRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           TrackingSessionsTableData,
                           $TrackingSessionsTableTable,
-                          MissionInstancesTableData
+                          MissionInstancesTableData,
+                          $MissionInstancesTableTable
                         >(
                           currentTable: table,
                           referencedTable:
@@ -3330,10 +3405,8 @@ class $$TrackingSessionsTableTableTableManager
                                 table,
                                 p0,
                               ).missionInstancesTableRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.sessionId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
                           typedResults: items,
                         ),
                     ];
