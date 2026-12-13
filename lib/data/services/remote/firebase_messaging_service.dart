@@ -40,9 +40,9 @@ class FirebaseMessagingService {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
-  /// 현재 기기의 FCM 등록 토큰을 발급받아 반환합니다.
-  Future<String?> getToken() {
-    return firebaseMessaging.getToken();
+  /// 현재 앱 인스턴스를 Firebase Cloud Messaging에 등록하여 FID 발급을 트리거합니다.
+  Future<void> register() {
+    return firebaseMessaging.register();
   }
 
   /// iOS/macOS 플랫폼의 APNs 디바이스 토큰을 조회하여 반환합니다.
@@ -50,8 +50,11 @@ class FirebaseMessagingService {
     return firebaseMessaging.getAPNSToken();
   }
 
-  /// FCM 토큰이 갱신될 때마다 새 토큰 문자열을 방출하는 스트림.
-  Stream<String> get onTokenRefresh => firebaseMessaging.onTokenRefresh;
+  /// FCM 등록이 완료되거나 갱신될 때마다 Firebase Installation ID(FID)를 방출하는 스트림.
+  Stream<String> get onRegistered => firebaseMessaging.onRegistered;
+
+  /// FCM 등록 해제가 완료될 때마다 비활성화된 Firebase Installation ID(FID)를 방출하는 스트림.
+  Stream<String> get onUnregistered => firebaseMessaging.onUnregistered;
 
   /// 앱이 포그라운드 상태일 때 수신되는 원격 메시지를 방출하는 스트림.
   Stream<RemoteMessage> get onMessage => FirebaseMessaging.onMessage;
@@ -65,8 +68,8 @@ class FirebaseMessagingService {
     return firebaseMessaging.getInitialMessage();
   }
 
-  /// 현재 기기에 등록된 FCM 토큰을 폐기하여 무효화합니다.
-  Future<void> deleteToken() {
-    return firebaseMessaging.deleteToken();
+  /// 현재 기기의 FCM 등록을 해제하여 알림 수신을 비활성화합니다.
+  Future<void> unregister() {
+    return firebaseMessaging.unregister();
   }
 }

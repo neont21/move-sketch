@@ -55,12 +55,14 @@ final class PushNotificationRepositoryRemote
 
       firebaseMessagingService.registerBackgroundHandler();
 
+      // lib/data/repositories/notification/push_notification_repository_remote.dart (58~90번째 줄 수정)
       await _tokenRefreshSubscription?.cancel();
-      _tokenRefreshSubscription = firebaseMessagingService.onTokenRefresh
-          .listen((token) async {
-            FirebaseCrashlytics.instance.log('FCM 기기 토큰 갱신 이벤트 수신');
-            await _handleTokenRefresh(userId: userId, token: token);
-          });
+      _tokenRefreshSubscription = firebaseMessagingService.onRegistered.listen((
+        installationId,
+      ) async {
+        FirebaseCrashlytics.instance.log('FCM 등록(FID) 이벤트 수신');
+        await _handleTokenRefresh(userId: userId, token: installationId);
+      });
 
       final bool isApplePlatform =
           defaultTargetPlatform == TargetPlatform.iOS ||
@@ -70,23 +72,20 @@ final class PushNotificationRepositoryRemote
         if (apnsToken == null) {
           FirebaseCrashlytics.instance.log(
             'APNs 기기 토큰이 아직 준비되지 않았습니다 (시뮬레이터 환경이거나 APNs 등록 지연). '
-            '추후 토큰 갱신 스트림(onTokenRefresh)을 통해 동기화됩니다.',
+            '추후 등록 완료 스트림(onRegistered)을 통해 동기화됩니다.',
           );
           return const Result.ok(null);
         }
       }
 
-      final String? currentToken = await firebaseMessagingService.getToken();
-      if (currentToken != null) {
-        await userService.updateFcmToken(uid: userId, fcmToken: currentToken);
-        FirebaseCrashlytics.instance.log('FCM 기기 토큰 최초 발급 및 Firestore 동기화 완료');
-      }
+      await firebaseMessagingService.register();
+      FirebaseCrashlytics.instance.log('FCM 인스턴스 등록(FID) 요청 완료');
 
       return const Result.ok(null);
     } on FirebaseException catch (e) {
       if (e.code == 'apns-token-not-set') {
         FirebaseCrashlytics.instance.log(
-          'FCM 초기화 중 APNs 토큰 미수신 예외 발생하여 onTokenRefresh를 통해 동기화를 대기합니다.',
+          'FCM 초기화 중 APNs 토큰 미수신 예외 발생하여 onRegistered를 통해 동기화를 대기합니다.',
         );
         return const Result.ok(null);
       }
@@ -136,7 +135,7 @@ final class PushNotificationRepositoryRemote
 
     try {
       await userService.updateFcmToken(uid: userId, fcmToken: null);
-      await firebaseMessagingService.deleteToken();
+      await firebaseMessagingService.unregister();
 
       return const Result.ok(null);
     } on FirebaseException catch (e) {
