@@ -32,8 +32,7 @@ class NotificationService {
 
     await docRef.set(data);
 
-    final savedDoc = await docRef.get();
-    return AppNotification.fromMap(savedDoc.data()!);
+    return notification.copyWith(id: docRef.id);
   }
 
   /// 지정된 사용자([userId])의 알림 목록을 커서 기반 페이지네이션([lastCreatedAt])으로 최신순 조회합니다.
