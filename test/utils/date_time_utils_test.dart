@@ -1,14 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:move_sketch/utils/date_time_utils.dart';
-
-class _Timestamp {
-  final DateTime _dateTime;
-
-  const _Timestamp(this._dateTime);
-
-  DateTime toDate() => _dateTime;
-}
 
 void main() {
   setUpAll(() async {
@@ -22,11 +15,11 @@ void main() {
       expect(parseDateTime(dateTime), dateTime);
     });
 
-    test('덕 타이핑 Timestamp 입력은 toDate() 결과로 변환한다', () {
+    test('Firestore Timestamp 입력은 toDate() 결과로 변환한다', () {
       final expected = DateTime(2026, 5, 10, 9, 0);
-      final fakeTimestamp = _Timestamp(expected);
+      final timestamp = Timestamp.fromDate(expected);
 
-      expect(parseDateTime(fakeTimestamp), expected);
+      expect(parseDateTime(timestamp), expected);
     });
 
     test('유효한 ISO-8601 문자열과 Epoch 밀리초 정수를 DateTime으로 파싱한다', () {
@@ -59,7 +52,7 @@ void main() {
       final expected = DateTime(2026, 7, 20, 8, 15);
 
       expect(tryParseDateTime(expected), expected);
-      expect(tryParseDateTime(_Timestamp(expected)), expected);
+      expect(tryParseDateTime(Timestamp.fromDate(expected)), expected);
       expect(tryParseDateTime('2026-07-20T08:15:00'), expected);
       expect(
         tryParseDateTime(expected.millisecondsSinceEpoch),

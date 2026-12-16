@@ -1,9 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
 /// 다양한 타입의 날짜 입력([value])을 [DateTime]으로 파싱하여 반환합니다.
 ///
-/// Firestore `Timestamp`(패키지 의존성을 피하기 위한 덕 타이핑 검사), ISO-8601 문자열,
-/// 밀리초 정수(Epoch ms)를 지원하며, 파싱에 실패하거나 `null`이면 [fallback] 또는 현재 시각을 반환합니다.
+/// Firestore [Timestamp], ISO-8601 문자열, 밀리초 정수(Epoch ms)를 지원하며,
+/// 파싱에 실패하거나 `null`이면 [fallback] 또는 현재 시각을 반환합니다.
 DateTime parseDateTime(dynamic value, {DateTime? fallback}) {
   if (value == null) {
     return fallback ?? DateTime.now();
@@ -11,9 +12,8 @@ DateTime parseDateTime(dynamic value, {DateTime? fallback}) {
   if (value is DateTime) {
     return value;
   }
-  if (value.runtimeType.toString() == 'Timestamp' ||
-      value.runtimeType.toString() == '_Timestamp') {
-    return (value as dynamic).toDate() as DateTime;
+  if (value is Timestamp) {
+    return value.toDate();
   }
   if (value is String) {
     return DateTime.tryParse(value) ?? (fallback ?? DateTime.now());
@@ -29,11 +29,8 @@ DateTime parseDateTime(dynamic value, {DateTime? fallback}) {
 DateTime? tryParseDateTime(dynamic value) {
   if (value == null) return null;
   if (value is DateTime) return value;
+  if (value is Timestamp) return value.toDate();
 
-  if (value.runtimeType.toString() == 'Timestamp' ||
-      value.runtimeType.toString() == '_Timestamp') {
-    return (value as dynamic).toDate() as DateTime;
-  }
   if (value is String) {
     return DateTime.tryParse(value);
   }
