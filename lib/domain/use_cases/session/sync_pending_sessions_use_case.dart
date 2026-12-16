@@ -39,15 +39,15 @@ final class SyncPendingSessionsUseCase {
       return const Result.ok(0);
     }
 
-    final isConnected = await networkConnectivityRepository.isConnected();
-    if (!isConnected) {
-      return const Result.ok(0);
-    }
-
     _isSyncing = true;
     int successCount = 0;
 
     try {
+      final isConnected = await networkConnectivityRepository.isConnected();
+      if (!isConnected) {
+        return const Result.ok(0);
+      }
+
       final result = await offlineSessionRepository.getPendingSessions(userId);
 
       final List<PendingSessionTask> pendingTasks;

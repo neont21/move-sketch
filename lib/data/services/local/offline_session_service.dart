@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:drift/drift.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -29,21 +30,38 @@ class OfflineSessionService {
     return sketchDirectory;
   }
 
-  /// 완성된 스케치 이미지 바이너리([bytes])를 로컬 파일로 저장하고 생성된 파일 경로를 반환합니다.
+  // 저장된 파일명 또는 레거시 절대 경로를 현재 앱 지원 디렉터리 기준 File 객체로 해석합니다.
+  Future<File> _resolveSketchFile(String imagePath) async {
+    final directory = await _getSketchDirectory();
+    if (!imagePath.contains('/') && !imagePath.contains('\\')) {
+      return File('${directory.path}/$imagePath');
+    }
+
+    final legacyFile = File(imagePath);
+    if (await legacyFile.exists()) {
+      return legacyFile;
+    }
+
+    final fileName = imagePath.split(RegExp(r'[/\\]')).last;
+    return File('${directory.path}/$fileName');
+  }
+
+  /// 완성된 스케치 이미지 바이너리([bytes])를 로컬 파일로 저장하고 상대 파일명을 반환합니다.
   Future<String> saveSketchImage({
     required String sessionId,
     required Uint8List bytes,
   }) async {
     final directory = await _getSketchDirectory();
-    final file = File('${directory.path}/$sessionId.png');
+    final fileName = '$sessionId.png';
+    final file = File('${directory.path}/$fileName');
 
     await file.writeAsBytes(bytes, flush: true);
-    return file.path;
+    return fileName;
   }
 
-  /// 지정된 경로([imagePath])에 저장된 스케치 이미지 파일을 읽어 바이너리 데이터로 반환합니다.
+  /// 지정된 경로 또는 파일명([imagePath])에 저장된 스케치 이미지 파일을 읽어 바이너리 데이터로 반환합니다.
   Future<Uint8List?> readSketchImage(String imagePath) async {
-    final file = File(imagePath);
+    final file = await _resolveSketchFile(imagePath);
 
     if (await file.exists()) {
       return await file.readAsBytes();
@@ -52,9 +70,9 @@ class OfflineSessionService {
     return null;
   }
 
-  /// 지정된 경로([imagePath])의 로컬 스케치 이미지 파일이 존재하는 경우 삭제합니다.
+  /// 지정된 경로 또는 파일명([imagePath])의 로컬 스케치 이미지 파일이 존재하는 경우 삭제합니다.
   Future<void> deleteSketchImage(String imagePath) async {
-    final file = File(imagePath);
+    final file = await _resolveSketchFile(imagePath);
 
     if (await file.exists()) {
       await file.delete();
@@ -67,7 +85,15 @@ class OfflineSessionService {
     required String sketchImagePath,
     SyncStatus syncStatus = SyncStatus.syncFailed,
   }) {
-    final jsonString = jsonEncode(sessionResult.toMap());
+    final jsonString = jsonEncode(
+      sessionResult.toMap(),
+      toEncodable: (time) {
+        if (time is Timestamp) {
+          return time.toDate().toUtc().toIso8601String();
+        }
+        return time.toString();
+      },
+    );
     final companion = OfflineSessionQueueTableCompanion.insert(
       id: sessionResult.id,
       userId: sessionResult.userId,

@@ -108,17 +108,6 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
       throw const SessionException('세션 정보를 찾을 수 없습니다.');
     }
 
-    if (session.status != SessionStatus.completed) {
-      final sessionService = ref.read(sessionServiceProvider);
-
-      await sessionService.updateSessionStatus(
-        sessionId: sessionId,
-        status: SessionStatus.completed,
-      );
-
-      session = session.copyWith(status: SessionStatus.completed);
-    }
-
     final user = await ref.read(authViewModelProvider.future);
     if (user == null) {
       throw const AuthException('사용자 정보를 찾을 수 없습니다.');

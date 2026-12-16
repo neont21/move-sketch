@@ -101,11 +101,23 @@ final class CompleteSessionUseCase {
       }
     }
 
-    await offlineSessionRepository.enqueuePendingSession(
+    final enqueueResult = await offlineSessionRepository.enqueuePendingSession(
       sessionResult: sessionResult,
       sketchBytes: sketchBytes,
       syncStatus: SyncStatus.syncing,
     );
+
+    switch (enqueueResult) {
+      case Ok():
+        break;
+      case Error(:final error):
+        FirebaseCrashlytics.instance.recordError(
+          error,
+          StackTrace.current,
+          reason: '오프라인 동기화 큐 임시 저장 실패',
+          fatal: false,
+        );
+    }
 
     Result<SessionResult> remoteResult;
     try {
