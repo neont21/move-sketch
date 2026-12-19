@@ -109,6 +109,24 @@ async function fetchNotices() {
 }
 
 /**
+ * 허용된 HTTP/HTTPS 스킴 URL인지 검증합니다.
+ * @param {string|null} rawUrl
+ * @returns {string|null}
+ */
+function sanitizeHttpUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  try {
+    const parsed = new URL(rawUrl.trim(), window.location.origin);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch (_) {
+    return null;
+  }
+  return null;
+}
+
+/**
  * 공지사항 단일 카드 요소를 생성합니다.
  * @param {NoticeItem} notice
  * @returns {HTMLElement}
@@ -117,42 +135,80 @@ function createNoticeElement(notice) {
   const cardElement = document.createElement('article');
   cardElement.className = 'notice-card';
 
-  const importantBadgeHtml = notice.isImportant
-    ? '<span class="badge-important">중요</span>'
-    : '';
+  const headerButton = document.createElement('button');
+  headerButton.type = 'button';
+  headerButton.className = 'notice-header';
+  headerButton.setAttribute('aria-expanded', 'false');
 
-  const formattedDate = formatDate(notice.createdAt);
+  const titleGroup = document.createElement('div');
+  titleGroup.className = 'notice-title-group';
 
-  let actionButtonHtml = '';
-  if (notice.actionUrl) {
-    const buttonLabel = escapeHtml(notice.actionButtonText || '자세히 보기');
-    const safeUrl = escapeHtml(notice.actionUrl);
-    actionButtonHtml = `<div class="notice-action-wrapper"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="notice-action-button">${buttonLabel} &rarr;</a></div>`;
+  if (notice.isImportant) {
+    const importantBadge = document.createElement('span');
+    importantBadge.className = 'badge-important';
+    importantBadge.textContent = '중요';
+    titleGroup.appendChild(importantBadge);
   }
 
-  const cleanedContent = (notice.content || '')
+  const titleElement = document.createElement('span');
+  titleElement.className = 'notice-title';
+  titleElement.textContent = notice.title || '공지사항';
+  titleGroup.appendChild(titleElement);
+
+  const metaRight = document.createElement('div');
+  metaRight.className = 'notice-meta-right';
+
+  const dateElement = document.createElement('span');
+  dateElement.className = 'notice-date';
+  dateElement.textContent = formatDate(notice.createdAt);
+  metaRight.appendChild(dateElement);
+
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const chevronSvg = document.createElementNS(svgNamespace, 'svg');
+  chevronSvg.setAttribute('class', 'notice-chevron');
+  chevronSvg.setAttribute('viewBox', '0 0 24 24');
+  chevronSvg.setAttribute('fill', 'none');
+  chevronSvg.setAttribute('stroke-width', '2');
+  chevronSvg.setAttribute('stroke-linecap', 'round');
+  chevronSvg.setAttribute('stroke-linejoin', 'round');
+
+  const polyline = document.createElementNS(svgNamespace, 'polyline');
+  polyline.setAttribute('points', '6 9 12 15 18 9');
+  chevronSvg.appendChild(polyline);
+  metaRight.appendChild(chevronSvg);
+
+  headerButton.appendChild(titleGroup);
+  headerButton.appendChild(metaRight);
+
+  const bodyElement = document.createElement('div');
+  bodyElement.className = 'notice-body';
+
+  const textElement = document.createElement('div');
+  textElement.className = 'notice-text';
+  textElement.textContent = (notice.content || '')
     .trim()
     .replace(/\n{3,}/g, '\n\n');
-  cardElement.innerHTML = `
-    <button type="button" class="notice-header" aria-expanded="false">
-      <div class="notice-title-group">
-        ${importantBadgeHtml}
-        <span class="notice-title">${escapeHtml(notice.title)}</span>
-      </div>
-      <div class="notice-meta-right">
-        <span class="notice-date">${formattedDate}</span>
-        <svg class="notice-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </div>
-    </button>
-    <div class="notice-body">
-      <div class="notice-text">${escapeHtml(cleanedContent)}</div>
-      ${actionButtonHtml}
-    </div>
-  `;
+  bodyElement.appendChild(textElement);
 
-  const headerButton = cardElement.querySelector('.notice-header');
+  const safeUrl = sanitizeHttpUrl(notice.actionUrl);
+  if (safeUrl) {
+    const actionWrapper = document.createElement('div');
+    actionWrapper.className = 'notice-action-wrapper';
+
+    const actionLink = document.createElement('a');
+    actionLink.href = safeUrl;
+    actionLink.target = '_blank';
+    actionLink.rel = 'noopener noreferrer';
+    actionLink.className = 'notice-action-button';
+    actionLink.textContent = `${notice.actionButtonText || '자세히 보기'} →`;
+
+    actionWrapper.appendChild(actionLink);
+    bodyElement.appendChild(actionWrapper);
+  }
+
+  cardElement.appendChild(headerButton);
+  cardElement.appendChild(bodyElement);
+
   headerButton.addEventListener('click', () => {
     const isCurrentlyOpen = cardElement.classList.contains('is-open');
     cardElement.classList.toggle('is-open', !isCurrentlyOpen);
