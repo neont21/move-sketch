@@ -89,24 +89,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: defaultLocation,
     redirect: (context, state) {
       final authState = ref.read(authViewModelProvider);
-
-      if (authState.isLoading) {
-        return null;
-      }
-
-      final user = authState.value;
       final location = state.matchedLocation;
 
       final isPublicRoute =
           location.startsWith(Routes.auth) ||
-          location == Routes.license ||
-          location.startsWith(Routes.admin);
+              location == Routes.license ||
+              location.startsWith(Routes.admin);
+
+      if (authState.isLoading) {
+        return isPublicRoute ? null : Routes.login;
+      }
+
+      final user = authState.value;
 
       if (user == null) {
-        if (authState.hasError) {
-          return null;
-        }
-
         return isPublicRoute ? null : Routes.login;
       }
 

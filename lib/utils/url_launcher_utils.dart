@@ -11,6 +11,12 @@ import 'result.dart';
 abstract final class UrlLauncherUtils {
   static const String _iosAppId = '6819965333';
   static const String _androidPackageName = 'com.neonsigntrap.move_sketch';
+  static const Set<String> _allowedSchemes = {
+    'https',
+    'http',
+    'mailto',
+    'market',
+  };
 
   /// 고객 지원 및 문의 수신용 공식 이메일 주소.
   static const String supportEmail = 'movesketch@neonsigntrap.com';
@@ -40,13 +46,22 @@ abstract final class UrlLauncherUtils {
       'https://movesketch.neonsigntrap.com/terms.html';
 
   /// 지정된 URL 문자열([urlString])을 외부 브라우저 또는 인앱 브라우저([inApp])로 실행합니다.
+  ///
+  /// 허용되지 않은 스킴(`javascript:`, `file:` 등)이나 호스트가 비어 있는 HTTP(S) URL은 차단합니다.
   static Future<Result<void>> openExternalUrl(
     String urlString, {
     bool inApp = false,
   }) async {
-    final uri = Uri.tryParse(urlString);
-    if (uri == null) {
-      return Result.error(ValidationException('유효하지 않은 URL 형식입니다: $urlString'));
+    final trimmedUrl = urlString.trim();
+    final uri = Uri.tryParse(trimmedUrl);
+    final scheme = uri?.scheme.toLowerCase();
+    final isHttpScheme = scheme == 'http' || scheme == 'https';
+
+    if (uri == null ||
+        scheme == null ||
+        !_allowedSchemes.contains(scheme) ||
+        (isHttpScheme && uri.host.isEmpty)) {
+      return Result.error(ValidationException('허용되지 않은 URL 형식입니다: $urlString'));
     }
 
     try {

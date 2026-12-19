@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/models/system/notice.dart';
 import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
+import '../../../utils/validators.dart';
 import '../../core/widgets/dialog_action_buttons.dart';
 import '../../core/widgets/simple_binary_toggle.dart';
 import '../view_models/admin_viewmodel.dart';
@@ -202,6 +203,7 @@ class _NoticeFormDialogState extends ConsumerState<NoticeFormDialog> {
                 labelText: '외부 링크 URL (선택)',
                 hintText: 'https://...',
               ),
+              validator: Validators.validateOptionalUrl,
             ),
             const SizedBox(height: 4),
             DialogActionButtons(
