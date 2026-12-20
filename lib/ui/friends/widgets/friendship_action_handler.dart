@@ -5,17 +5,20 @@ import '../../../config/dependencies.dart';
 import '../../../domain/models/social/user.dart';
 import '../../../utils/exceptions.dart';
 import '../../../utils/result.dart';
+import '../../feed/view_models/feed_viewmodel.dart';
 import '../../profile/view_models/my_profile_viewmodel.dart';
 import '../../profile/view_models/user_profile_viewmodel.dart';
 import '../../settings/view_models/blocked_users_viewmodel.dart';
 import '../view_models/friends_viewmodel.dart';
 import '../view_models/user_search_viewmodel.dart';
 
+/// 친구 요청·수락·거절·삭제 및 사용자 차단·해제 액션과 관련 상태 갱신을 공통 처리하는 유틸리티입니다.
 abstract final class FriendshipActionHandler {
   static void _invalidateRelatedProviders(
     WidgetRef ref,
     String targetUsername,
   ) {
+    ref.invalidate(feedViewModelProvider);
     ref.invalidate(friendsViewModelProvider);
     ref.invalidate(myProfileViewModelProvider);
     ref.invalidate(userProfileViewModelProvider(targetUsername));
@@ -23,6 +26,7 @@ abstract final class FriendshipActionHandler {
     ref.read(userSearchViewModelProvider.notifier).refreshFriendshipStatus();
   }
 
+  /// 대상 사용자([targetUser])에게 친구 요청을 전송하고 결과를 안내합니다.
   static Future<Result<void>> sendRequest(
     WidgetRef ref,
     BuildContext context,
@@ -33,6 +37,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(sendFriendRequestUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -56,6 +64,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])에게 보낸 친구 요청을 취소하고 결과를 안내합니다.
   static Future<Result<void>> cancelRequest(
     WidgetRef ref,
     BuildContext context,
@@ -66,6 +75,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(cancelFriendRequestUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -91,6 +104,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])의 친구 요청을 수락하고 결과를 안내합니다.
   static Future<Result<void>> acceptRequest(
     WidgetRef ref,
     BuildContext context,
@@ -101,6 +115,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(acceptFriendRequestUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -124,6 +142,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])의 친구 요청을 거절하고 결과를 안내합니다.
   static Future<Result<void>> declineRequest(
     WidgetRef ref,
     BuildContext context,
@@ -134,6 +153,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(declineFriendRequestUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -157,6 +180,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])를 친구 목록에서 삭제하고 결과를 안내합니다.
   static Future<Result<void>> removeFriend(
     WidgetRef ref,
     BuildContext context,
@@ -167,6 +191,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(removeFriendUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -190,6 +218,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])를 차단하고 관련 소셜·피드 프로바이더를 무효화합니다.
   static Future<Result<void>> blockUser(
     WidgetRef ref,
     BuildContext context,
@@ -200,6 +229,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(blockUserUseCaseProvider);
     final result = await useCase.execute(targetUser);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -223,6 +256,7 @@ abstract final class FriendshipActionHandler {
     }
   }
 
+  /// 대상 사용자([targetUser])의 차단을 해제하고 관련 소셜·피드 프로바이더를 무효화합니다.
   static Future<Result<void>> unblockUser(
     WidgetRef ref,
     BuildContext context,
@@ -233,6 +267,10 @@ abstract final class FriendshipActionHandler {
 
     final useCase = ref.read(unblockUserUseCaseProvider);
     final result = await useCase.execute(targetUser.uid);
+
+    if (!context.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():

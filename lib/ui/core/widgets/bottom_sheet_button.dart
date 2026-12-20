@@ -6,6 +6,7 @@ import '../../../domain/models/social/user.dart';
 import '../../../routing/routes.dart';
 import '../../auth/view_models/auth_viewmodel.dart';
 import '../../feed/widgets/report_dialog.dart';
+import '../../friends/widgets/friendship_action_handler.dart';
 import 'system_alert_dialog.dart';
 
 /// 게시물 또는 댓글의 더보기 버튼과 권한별 하단 액션 시트를 제공하는 위젯입니다.
@@ -35,20 +36,27 @@ class BottomSheetButton extends ConsumerWidget {
   });
 
   // 현재 로그인 사용자와 작성자·원글 소유자 관계를 판별해 노출할 메뉴 항목을 구성합니다.
-  List<ListTile> _buildItems(BuildContext context, UserSummary currentUser) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+  List<ListTile> _buildItems(
+    BuildContext rootContext,
+    BuildContext sheetContext,
+    WidgetRef ref,
+    UserSummary currentUser,
+  ) {
+    final ColorScheme colorScheme = Theme.of(rootContext).colorScheme;
     final bool isAuthorDeleted = author.username.startsWith('deleted_');
+    final bool isAuthor = author.uid == currentUser.uid;
+    final bool isPostOwner = sketchAuthorIfComment?.uid == currentUser.uid;
 
-    List<ListTile> menuItems = [];
+    final List<ListTile> menuItems = [];
 
-    if (author == currentUser || sketchAuthorIfComment == currentUser) {
+    if (isAuthor || isPostOwner) {
       if (sketchIdIfPost != null) {
         menuItems.add(
           ListTile(
             title: const Text('편집하기'),
             onTap: () {
-              context.pop();
-              context.push(Routes.sessionEdit(sketchIdIfPost!));
+              sheetContext.pop();
+              rootContext.push(Routes.sessionEdit(sketchIdIfPost!));
             },
           ),
         );
@@ -57,10 +65,10 @@ class BottomSheetButton extends ConsumerWidget {
         ListTile(
           title: Text('삭제하기', style: TextStyle(color: colorScheme.error)),
           onTap: () {
-            context.pop();
+            sheetContext.pop();
             showDialog(
-              context: context,
-              builder: (context) => Dialog(
+              context: rootContext,
+              builder: (dialogContext) => Dialog(
                 child: SystemAlertDialog(
                   title: '정말 삭제하시겠습니까?',
                   description: commentIdIfComment != null
@@ -68,7 +76,7 @@ class BottomSheetButton extends ConsumerWidget {
                       : '스케치를 삭제하면 되돌릴 수 없습니다.\n기록 탭의 데이터는 사라지지 않습니다.',
                   confirmText: '삭제',
                   onConfirm: () {
-                    context.pop();
+                    dialogContext.pop();
                     onDelete?.call();
                   },
                 ),
@@ -78,15 +86,16 @@ class BottomSheetButton extends ConsumerWidget {
         ),
       );
     }
-    if (author != currentUser) {
+
+    if (!isAuthor) {
       menuItems.add(
         ListTile(
           title: Text('신고하기', style: TextStyle(color: colorScheme.error)),
           onTap: () {
-            context.pop();
+            sheetContext.pop();
             showDialog(
-              context: context,
-              builder: (context) => Dialog(
+              context: rootContext,
+              builder: (dialogContext) => Dialog(
                 child: ReportDialog(
                   targetUser: author,
                   reporter: currentUser,
@@ -103,22 +112,21 @@ class BottomSheetButton extends ConsumerWidget {
           ListTile(
             title: Text('차단하기', style: TextStyle(color: colorScheme.error)),
             onTap: () {
-              context.pop();
+              sheetContext.pop();
               showDialog(
-                context: context,
-                builder: (context) => Dialog(
+                context: rootContext,
+                builder: (dialogContext) => Dialog(
                   child: SystemAlertDialog(
                     title: '정말 차단하시겠습니까?',
                     description:
                         '차단하시면 더이상 ${author.nickname} (@${author.username}) 님의 프로필과 스케치를 볼 수 없어요.',
                     confirmText: '차단',
-                    onConfirm: () {
-                      context.pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('${author.nickname} 님을 차단하였습니다.'),
-                          duration: Duration(seconds: 3),
-                        ),
+                    onConfirm: () async {
+                      dialogContext.pop();
+                      await FriendshipActionHandler.blockUser(
+                        ref,
+                        rootContext,
+                        author,
                       );
                     },
                   ),
@@ -134,21 +142,21 @@ class BottomSheetButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final currentUser = ref.watch(currentUserProvider)?.toSummary();
     if (currentUser == null) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
 
     return IconButton(
       onPressed: () {
         showModalBottomSheet(
           context: context,
-          builder: (context) {
+          builder: (sheetContext) {
             return SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: _buildItems(context, currentUser),
+                children: _buildItems(context, sheetContext, ref, currentUser),
               ),
             );
           },

@@ -9,9 +9,15 @@ import '../../core/widgets/system_alert_dialog.dart';
 import '../../feed/widgets/report_dialog.dart';
 import '../../friends/widgets/friendship_action_handler.dart';
 
+/// 사용자 프로필 화면에서 친구 삭제, 신고, 차단 및 차단 해제 액션 시트를 제공하는 위젯입니다.
 class UserSheetButton extends ConsumerWidget {
+  /// 액션 대상 사용자 요약 정보.
   final UserSummary targetUser;
+
+  /// 현재 로그인 사용자와 대상 사용자의 친구 여부.
   final bool isFriend;
+
+  /// 현재 로그인 사용자가 대상 사용자를 차단했는지 여부.
   final bool isBlocked;
 
   const UserSheetButton({
@@ -21,18 +27,23 @@ class UserSheetButton extends ConsumerWidget {
     this.isBlocked = false,
   });
 
-  List<ListTile> buildBottomSheet(BuildContext context, WidgetRef ref) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+  /// 대상 사용자와의 관계 상태에 맞는 하단 시트 메뉴 항목 목록을 생성합니다.
+  List<ListTile> buildBottomSheet(
+    BuildContext rootContext,
+    BuildContext sheetContext,
+    WidgetRef ref,
+  ) {
+    final ColorScheme colorScheme = Theme.of(rootContext).colorScheme;
     final List<ListTile> menuItems = [];
 
     if (isFriend) {
       menuItems.add(
         ListTile(
-          title: Text('친구 삭제'),
+          title: const Text('친구 삭제'),
           onTap: () {
-            context.pop();
+            sheetContext.pop();
             showDialog(
-              context: context,
+              context: rootContext,
               builder: (dialogContext) => Dialog(
                 child: SystemAlertDialog(
                   title: '정말 삭제하시겠습니까?',
@@ -43,7 +54,7 @@ class UserSheetButton extends ConsumerWidget {
                     dialogContext.pop();
                     await FriendshipActionHandler.removeFriend(
                       ref,
-                      context,
+                      rootContext,
                       targetUser,
                     );
                   },
@@ -58,11 +69,11 @@ class UserSheetButton extends ConsumerWidget {
       ListTile(
         title: Text('신고하기', style: TextStyle(color: colorScheme.error)),
         onTap: () {
-          context.pop();
+          sheetContext.pop();
           final currentUser = ref.read(currentUserProvider);
           if (currentUser != null) {
             showDialog(
-              context: context,
+              context: rootContext,
               builder: (dialogContext) => Dialog(
                 child: ReportDialog(
                   targetUser: targetUser,
@@ -79,9 +90,9 @@ class UserSheetButton extends ConsumerWidget {
         ListTile(
           title: const Text('차단 해제'),
           onTap: () {
-            context.pop();
+            sheetContext.pop();
             showDialog(
-              context: context,
+              context: rootContext,
               builder: (dialogContext) => Dialog(
                 child: SystemAlertDialog(
                   title: '차단을 해제할까요?',
@@ -91,7 +102,7 @@ class UserSheetButton extends ConsumerWidget {
                     dialogContext.pop();
                     await FriendshipActionHandler.unblockUser(
                       ref,
-                      context,
+                      rootContext,
                       targetUser,
                     );
                   },
@@ -106,9 +117,9 @@ class UserSheetButton extends ConsumerWidget {
         ListTile(
           title: Text('차단하기', style: TextStyle(color: colorScheme.error)),
           onTap: () {
-            context.pop();
+            sheetContext.pop();
             showDialog(
-              context: context,
+              context: rootContext,
               builder: (dialogContext) => Dialog(
                 child: SystemAlertDialog(
                   title: '정말 차단하시겠습니까?',
@@ -119,14 +130,14 @@ class UserSheetButton extends ConsumerWidget {
                     dialogContext.pop();
                     final result = await FriendshipActionHandler.blockUser(
                       ref,
-                      context,
+                      rootContext,
                       targetUser,
                     );
 
                     switch (result) {
                       case Ok():
-                        if (context.mounted) {
-                          context.pop();
+                        if (rootContext.mounted) {
+                          rootContext.pop();
                         }
                       case Error():
                         break;
@@ -151,11 +162,11 @@ class UserSheetButton extends ConsumerWidget {
       onPressed: () {
         showModalBottomSheet(
           context: context,
-          builder: (context) {
+          builder: (sheetContext) {
             return SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: buildBottomSheet(context, ref),
+                children: buildBottomSheet(context, sheetContext, ref),
               ),
             );
           },
