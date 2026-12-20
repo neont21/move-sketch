@@ -148,7 +148,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                             ? const SizedBox(
                                 width: 24,
                                 height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Text('재설정 링크 받기'),
                       ),

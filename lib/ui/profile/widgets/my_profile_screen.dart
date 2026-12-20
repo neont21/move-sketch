@@ -49,9 +49,13 @@ class MyProfileScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(state.user.nickname, style: textTheme.bodyLarge),
-                          Text('@${state.user.username}', style: textTheme.labelMedium),
+                          Text(
+                            '@${state.user.username}',
+                            style: textTheme.labelMedium,
+                          ),
                           const SizedBox(height: 4),
-                          state.user.description != null && state.user.description!.isNotEmpty
+                          state.user.description != null &&
+                                  state.user.description!.isNotEmpty
                               ? Card(
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
@@ -68,11 +72,11 @@ class MyProfileScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                   UserAvatar(
-                     username: state.user.username,
-                     imageUrl: state.user.imageUrl,
-                     radius: 40,
-                   ),
+                    UserAvatar(
+                      username: state.user.username,
+                      imageUrl: state.user.imageUrl,
+                      radius: 40,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -83,8 +87,9 @@ class MyProfileScreen extends ConsumerWidget {
                         onPressed: () {
                           showDialog(
                             context: context,
-                            builder: (context) =>
-                                Dialog(child: ModifyProfileDialog(user: state.user)),
+                            builder: (context) => Dialog(
+                              child: ModifyProfileDialog(user: state.user),
+                            ),
                           );
                         },
                         child: Text('프로필 편집', style: textTheme.bodyMedium),
@@ -109,21 +114,19 @@ class MyProfileScreen extends ConsumerWidget {
                 Expanded(
                   child: state.sketches.isEmpty
                       ? Center(
-                    child: Text(
-                      '아직 그린 스케치가 없습니다.\n러닝을 완료하고 첫 스케치를 공유해 보세요!',
-                      textAlign: TextAlign.center,
-                      style: textTheme.labelMedium,
-                    ),
-                  )
+                          child: Text(
+                            '아직 그린 스케치가 없습니다.\n러닝을 완료하고 첫 스케치를 공유해 보세요!',
+                            textAlign: TextAlign.center,
+                            style: textTheme.labelMedium,
+                          ),
+                        )
                       : ProfileGrid(
-                    userId: state.user.uid,
-                    sketches: state.sketches,
-                    onTap: (index) {
-                      context.go(
-                        Routes.mePost(state.sketches[index].id),
-                      );
-                    },
-                  ),
+                          userId: state.user.uid,
+                          sketches: state.sketches,
+                          onTap: (index) {
+                            context.go(Routes.mePost(state.sketches[index].id));
+                          },
+                        ),
                 ),
               ],
             ),

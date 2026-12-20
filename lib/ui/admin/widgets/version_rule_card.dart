@@ -49,10 +49,7 @@ class VersionRuleCard extends StatelessWidget {
                   color: colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  '버전 및 빌드 번호 설정',
-                  style: textTheme.bodyLarge,
-                ),
+                Text('버전 및 빌드 번호 설정', style: textTheme.bodyLarge),
               ],
             ),
             const SizedBox(height: 16),

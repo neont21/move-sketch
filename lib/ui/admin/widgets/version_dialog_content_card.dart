@@ -64,7 +64,8 @@ class VersionDialogContentCard extends StatelessWidget {
               controller: androidStoreUrlController,
               decoration: const InputDecoration(
                 labelText: 'Android Play Store URL (선택)',
-                hintText: 'https://play.google.com/store/apps/details?id=com.neonsigntrap.move_sketch',
+                hintText:
+                    'https://play.google.com/store/apps/details?id=com.neonsigntrap.move_sketch',
                 helperText: '비워둘 시 Google Play 공식 스토어로 자동 연결됩니다.',
               ),
               validator: Validators.validateOptionalUrl,

@@ -81,7 +81,9 @@ class UserCommentTile extends ConsumerWidget {
                   spacing: 12,
                   children: [
                     MouseRegion(
-                      cursor: isAuthorDeleted ? MouseCursor.defer : SystemMouseCursors.click,
+                      cursor: isAuthorDeleted
+                          ? MouseCursor.defer
+                          : SystemMouseCursors.click,
                       child: GestureDetector(
                         onTap: isAuthorDeleted
                             ? null
@@ -117,7 +119,7 @@ class UserCommentTile extends ConsumerWidget {
                     textAlign: TextAlign.justify,
                   ),
                 ),
-                const SizedBox(height: 8,),
+                const SizedBox(height: 8),
                 Row(
                   spacing: 12,
                   children: [
@@ -142,7 +144,7 @@ class UserCommentTile extends ConsumerWidget {
                         ),
                       ),
                   ],
-                )
+                ),
               ],
             ),
           ),

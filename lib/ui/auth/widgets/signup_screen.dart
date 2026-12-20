@@ -204,10 +204,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         ),
                         GestureDetector(
                           onTap: () async {
-                            final result = await UrlLauncherUtils.openExternalUrl(
-                              UrlLauncherUtils.termsWebUrl,
-                              inApp: true,
-                            );
+                            final result =
+                                await UrlLauncherUtils.openExternalUrl(
+                                  UrlLauncherUtils.termsWebUrl,
+                                  inApp: true,
+                                );
                             if (!context.mounted) {
                               return;
                             }
@@ -215,7 +216,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               case Ok():
                                 break;
                               case Error(:final error):
-                                final String errorMessage = error is AppException
+                                final String errorMessage =
+                                    error is AppException
                                     ? error.message
                                     : '이용약관을 열 수 없습니다.';
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -236,11 +238,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         ),
                         Text('과 ', style: textTheme.labelMedium),
                         GestureDetector(
-                          onTap:() async {
-                            final result = await UrlLauncherUtils.openExternalUrl(
-                              UrlLauncherUtils.privacyWebUrl,
-                              inApp: true,
-                            );
+                          onTap: () async {
+                            final result =
+                                await UrlLauncherUtils.openExternalUrl(
+                                  UrlLauncherUtils.privacyWebUrl,
+                                  inApp: true,
+                                );
                             if (!context.mounted) {
                               return;
                             }
@@ -248,7 +251,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               case Ok():
                                 break;
                               case Error(:final error):
-                                final String errorMessage = error is AppException
+                                final String errorMessage =
+                                    error is AppException
                                     ? error.message
                                     : '개인정보처리방침을 열 수 없습니다.';
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -280,12 +284,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       width: double.infinity,
                       height: 60,
                       child: ElevatedButton(
-                        onPressed: (_agree && !isLoading) ? _handleSignup : null,
+                        onPressed: (_agree && !isLoading)
+                            ? _handleSignup
+                            : null,
                         child: isLoading
                             ? const SizedBox(
                                 width: 24,
                                 height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : Text('가입하기'),
                       ),

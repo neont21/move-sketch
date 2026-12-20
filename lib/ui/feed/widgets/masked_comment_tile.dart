@@ -3,10 +3,7 @@ import 'package:material_ui/material_ui.dart';
 class MaskedCommentTile extends StatelessWidget {
   final String message;
 
-  const MaskedCommentTile({
-    super.key,
-    required this.message,
-  });
+  const MaskedCommentTile({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

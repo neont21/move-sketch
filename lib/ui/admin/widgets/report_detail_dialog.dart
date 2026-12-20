@@ -140,10 +140,12 @@ class _ReportDetailDialogState extends ConsumerState<ReportDetailDialog> {
               ),
             ),
             if (report.reportType == ReportType.other ||
-                (report.description != null && report.description!.trim().isNotEmpty))
+                (report.description != null &&
+                    report.description!.trim().isNotEmpty))
               TextFormField(
-                initialValue: (report.description != null &&
-                    report.description!.trim().isNotEmpty)
+                initialValue:
+                    (report.description != null &&
+                        report.description!.trim().isNotEmpty)
                     ? report.description
                     : '(입력된 상세 사유가 없습니다)',
                 readOnly: true,
@@ -160,7 +162,7 @@ class _ReportDetailDialogState extends ConsumerState<ReportDetailDialog> {
               items: ReportStatus.values.map((status) {
                 return DropdownMenuItem(
                   value: status,
-                  child: Text(status.label, style: textTheme.bodyLarge,),
+                  child: Text(status.label, style: textTheme.bodyLarge),
                 );
               }).toList(),
               onChanged: _isSubmitting

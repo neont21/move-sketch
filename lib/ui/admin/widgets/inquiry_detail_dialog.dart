@@ -190,7 +190,7 @@ class _InquiryDetailDialogState extends ConsumerState<InquiryDetailDialog> {
               items: InquiryStatus.values.map((status) {
                 return DropdownMenuItem(
                   value: status,
-                  child: Text(status.label, style: textTheme.bodyLarge,),
+                  child: Text(status.label, style: textTheme.bodyLarge),
                 );
               }).toList(),
               onChanged: _isSubmitting

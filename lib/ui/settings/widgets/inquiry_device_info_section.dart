@@ -33,27 +33,21 @@ class InquiryDeviceInfoSection extends StatelessWidget {
           key: ValueKey(deviceInfo!.deviceModel),
           initialValue: deviceInfo!.deviceModel,
           readOnly: true,
-          decoration: const InputDecoration(
-            labelText: '기기 모델',
-          ),
+          decoration: const InputDecoration(labelText: '기기 모델'),
           style: TextStyle(color: colorScheme.tertiaryContainer),
         ),
         TextFormField(
           key: ValueKey(deviceInfo!.osVersion),
           initialValue: deviceInfo!.osVersion,
           readOnly: true,
-          decoration: const InputDecoration(
-            labelText: 'OS 버전',
-          ),
+          decoration: const InputDecoration(labelText: 'OS 버전'),
           style: TextStyle(color: colorScheme.tertiaryContainer),
         ),
         TextFormField(
           key: ValueKey(deviceInfo!.appVersion),
           initialValue: deviceInfo!.appVersion,
           readOnly: true,
-          decoration: const InputDecoration(
-            labelText: '앱 버전',
-          ),
+          decoration: const InputDecoration(labelText: '앱 버전'),
           style: TextStyle(color: colorScheme.tertiaryContainer),
         ),
       ],

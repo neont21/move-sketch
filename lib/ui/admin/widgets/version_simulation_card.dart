@@ -63,8 +63,7 @@ class VersionSimulationCard extends StatelessWidget {
           SimulationItem(
             badgeText: '권장 업데이트',
             badgeColor: colorScheme.tertiary,
-            conditionText:
-            '$minRequiredBuildNumber ≤ 빌드 < $latestBuildNumber',
+            conditionText: '$minRequiredBuildNumber ≤ 빌드 < $latestBuildNumber',
             descriptionText: '업데이트 다이얼로그 노출 ("다음에 하기" 가능)',
           ),
           const SizedBox(height: 8),

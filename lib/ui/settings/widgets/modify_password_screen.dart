@@ -145,9 +145,8 @@ class _ModifyPasswordScreenState extends ConsumerState<ModifyPasswordScreen> {
                     },
                     autoValidateMode: AutovalidateMode.onUserInteraction,
                     validator: (value) {
-                      final String? validationError = Validators.validatePassword(
-                        value,
-                      );
+                      final String? validationError =
+                          Validators.validatePassword(value);
                       if (validationError != null) {
                         return validationError;
                       }

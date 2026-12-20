@@ -62,10 +62,14 @@ class _ReportDialogState extends ConsumerState<ReportDialog> {
       reportType: _reportType!,
       sketchId: widget.sketchId,
       commentId: widget.commentId,
-      description: _reportType == ReportType.other ? _descriptionController.text : null,
+      description: _reportType == ReportType.other
+          ? _descriptionController.text
+          : null,
     );
 
-    final result = await ref.read(reportRepositoryProvider).submitReport(report);
+    final result = await ref
+        .read(reportRepositoryProvider)
+        .submitReport(report);
 
     if (!mounted) {
       return;
@@ -74,14 +78,13 @@ class _ReportDialogState extends ConsumerState<ReportDialog> {
     final messenger = ScaffoldMessenger.of(context);
     context.pop();
     messenger.showSnackBar(
-      SnackBar(content: Text(
-        switch (result) {
+      SnackBar(
+        content: Text(switch (result) {
           Ok() => '신고가 접수되었습니다.',
-          Error(:final error) => error is AppException
-              ? error.message
-              : '신고 접수 중 오류가 발생했습니다.',
-        }
-      ))
+          Error(:final error) =>
+            error is AppException ? error.message : '신고 접수 중 오류가 발생했습니다.',
+        }),
+      ),
     );
   }
 

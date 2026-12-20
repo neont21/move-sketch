@@ -60,11 +60,11 @@ class _PathTrackerViewState extends State<PathTrackerView> {
   List<LatLng> get _validGpsPoints => widget.gpsPoints
       .where(
         (point) =>
-    point.latitude >= -90.0 &&
-        point.latitude <= 90.0 &&
-        point.longitude >= -180.0 &&
-        point.longitude <= 180.0,
-  )
+            point.latitude >= -90.0 &&
+            point.latitude <= 90.0 &&
+            point.longitude >= -180.0 &&
+            point.longitude <= 180.0,
+      )
       .toList();
 
   double _calculateBearing(LatLng start, LatLng end) {
@@ -204,8 +204,7 @@ class _PathTrackerViewState extends State<PathTrackerView> {
           child: FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCameraFit:
-                  !widget.isTracking && validPoints.length >= 2
+              initialCameraFit: !widget.isTracking && validPoints.length >= 2
                   ? CameraFit.bounds(
                       bounds: LatLngBounds.fromPoints(validPoints),
                       padding: const EdgeInsets.all(28.0),
@@ -227,9 +226,7 @@ class _PathTrackerViewState extends State<PathTrackerView> {
                 userAgentPackageName: 'com.neonsigntrap.move_sketch',
                 maxZoom: 19,
                 evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
-                tileProvider: NetworkTileProvider(
-                  silenceExceptions: true,
-                ),
+                tileProvider: NetworkTileProvider(silenceExceptions: true),
                 tileBuilder: (context, tileWidget, tile) {
                   return Opacity(opacity: 0.48, child: tileWidget);
                 },

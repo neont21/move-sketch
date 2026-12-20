@@ -46,9 +46,7 @@ class InquiryImagePickerSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: colorScheme.outlineVariant,
-                      ),
+                      border: Border.all(color: colorScheme.outlineVariant),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
