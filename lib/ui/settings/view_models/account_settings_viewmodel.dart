@@ -114,11 +114,17 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     state = state.copyWith(isProcessing: true);
 
     final result = await ref.read(authRepositoryProvider).checkEmailVerified();
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok(:final value):
         if (value) {
           await ref.read(authViewModelProvider.notifier).refreshCurrentUser();
+          if (!ref.mounted) {
+            return result;
+          }
         }
         _syncState();
       case Error():
@@ -135,6 +141,9 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     final result = await ref
         .read(authRepositoryProvider)
         .resendVerificationEmail();
+    if (!ref.mounted) {
+      return result;
+    }
 
     state = state.copyWith(isProcessing: false);
 
@@ -146,10 +155,16 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     state = state.copyWith(isProcessing: true);
 
     final result = await ref.read(authRepositoryProvider).linkGoogle();
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok(value: true):
         await ref.read(authViewModelProvider.notifier).refreshCurrentUser();
+        if (!ref.mounted) {
+          return result;
+        }
         _syncState();
       case Ok(value: false):
         break;
@@ -166,10 +181,16 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     state = state.copyWith(isProcessing: true);
 
     final result = await ref.read(authRepositoryProvider).linkApple();
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok(value: true):
         await ref.read(authViewModelProvider.notifier).refreshCurrentUser();
+        if (!ref.mounted) {
+          return result;
+        }
         _syncState();
       case Ok(value: false):
         break;
@@ -191,10 +212,16 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     final result = await ref
         .read(authRepositoryProvider)
         .linkEmailAndPassword(email: email, password: password);
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
         await ref.read(authViewModelProvider.notifier).refreshCurrentUser();
+        if (!ref.mounted) {
+          return result;
+        }
         _syncState();
       case Error():
         break;
@@ -211,10 +238,16 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     final result = await ref
         .read(authRepositoryProvider)
         .unlinkProvider(providerId);
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
         await ref.read(authViewModelProvider.notifier).refreshCurrentUser();
+        if (!ref.mounted) {
+          return result;
+        }
         _syncState();
       case Error():
         break;
@@ -229,6 +262,9 @@ final class AccountSettingsViewModel extends Notifier<AccountSettingsState> {
     state = state.copyWith(isProcessing: true);
 
     final result = await ref.read(authViewModelProvider.notifier).signOut();
+    if (!ref.mounted) {
+      return result;
+    }
 
     state = state.copyWith(isProcessing: false);
     return result;

@@ -76,6 +76,9 @@ final class FeedNotificationsViewModel
 
     final notificationRepository = ref.read(notificationRepositoryProvider);
     final result = await notificationRepository.markAsRead(notificationId);
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -94,6 +97,9 @@ final class FeedNotificationsViewModel
     }
 
     final user = await ref.read(authViewModelProvider.future);
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
     if (user == null) {
       return const Result.error(AuthException('로그인된 사용자 세션이 없습니다.'));
     }
@@ -102,6 +108,9 @@ final class FeedNotificationsViewModel
 
     final notificationRepository = ref.read(notificationRepositoryProvider);
     final result = await notificationRepository.markAllAsRead(user.uid);
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -137,6 +146,9 @@ final class FeedNotificationsViewModel
     final result = await notificationRepository.deleteNotification(
       notificationId,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -155,6 +167,9 @@ final class FeedNotificationsViewModel
     }
 
     final user = await ref.read(authViewModelProvider.future);
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
     if (user == null) {
       return const Result.error(AuthException('로그인된 사용자 세션이 없습니다.'));
     }
@@ -165,6 +180,9 @@ final class FeedNotificationsViewModel
     final result = await notificationRepository.deleteReadNotifications(
       user.uid,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():

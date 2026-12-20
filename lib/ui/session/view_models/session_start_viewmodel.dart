@@ -168,7 +168,7 @@ final class SessionStartViewModel extends Notifier<SessionStartState> {
   // 선택된 활동 종목([type])의 최근 5회 기록을 조회해 미션 기준값을 비동기로 갱신합니다.
   Future<void> _loadBaselines(ActivityType type) async {
     final user = await ref.read(authViewModelProvider.future);
-    if (user == null) {
+    if (!ref.mounted || user == null) {
       return;
     }
 
@@ -179,7 +179,7 @@ final class SessionStartViewModel extends Notifier<SessionStartState> {
       limit: 5,
     );
 
-    if (state.activityType != type) {
+    if (!ref.mounted || state.activityType != type) {
       return;
     }
 
@@ -239,6 +239,9 @@ final class SessionStartViewModel extends Notifier<SessionStartState> {
 
     final locationRepository = ref.read(locationRepositoryProvider);
     final hasPermission = await locationRepository.checkAndRequestPermission();
+    if (!ref.mounted) {
+      return const Result.error(SessionException('세션 시작이 취소되었습니다.'));
+    }
 
     if (!hasPermission) {
       state = state.copyWith(isLoading: false);
@@ -249,6 +252,9 @@ final class SessionStartViewModel extends Notifier<SessionStartState> {
     }
 
     final currentUser = await ref.read(authViewModelProvider.future);
+    if (!ref.mounted) {
+      return const Result.error(SessionException('세션 시작이 취소되었습니다.'));
+    }
 
     if (currentUser == null) {
       state = state.copyWith(isLoading: false);
@@ -275,6 +281,9 @@ final class SessionStartViewModel extends Notifier<SessionStartState> {
       activityType: state.activityType,
       missions: missions,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     state = state.copyWith(isLoading: false);
     return result;

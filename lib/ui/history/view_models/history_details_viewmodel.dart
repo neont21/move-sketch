@@ -143,6 +143,9 @@ final class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
       sessionId: sessionId,
       secretMemo: secretMemo,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -179,6 +182,9 @@ final class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
     final downloadResult = await sessionResultRepository.downloadSketchImage(
       imageUrl,
     );
+    if (!ref.mounted) {
+      return downloadResult;
+    }
 
     switch (downloadResult) {
       case Ok(:final value):
@@ -186,21 +192,28 @@ final class HistoryDetailsViewModel extends AsyncNotifier<HistoryDetailsState> {
           final fileName =
               'MoveSketch_${current.sessionResult.endedAt.formattedFileTimestamp}';
           await Gal.putImageBytes(value, album: 'MoveSketch', name: fileName);
+          if (!ref.mounted) {
+            return const Result.ok(null);
+          }
           state = AsyncData(current.copyWith(isDownloadingImage: false));
           return const Result.ok(null);
-        } on GalException catch (e) {
-          state = AsyncData(current.copyWith(isDownloadingImage: false));
-          final message = switch (e.type) {
+        } on GalException catch (exception) {
+          if (ref.mounted) {
+            state = AsyncData(current.copyWith(isDownloadingImage: false));
+          }
+          final message = switch (exception.type) {
             GalExceptionType.permissionDenied =>
               '사진 보관함 접근 권한이 거부되었습니다. 설정에서 권한을 허용해 주세요.',
             GalExceptionType.notEnoughSpace => '기기 저장 공간이 부족합니다.',
             _ => '스케치 이미지를 앨범에 저장하지 못했습니다.',
           };
-          return Result.error(SessionException(message, cause: e));
-        } catch (e) {
-          state = AsyncData(current.copyWith(isDownloadingImage: false));
+          return Result.error(SessionException(message, cause: exception));
+        } catch (exception) {
+          if (ref.mounted) {
+            state = AsyncData(current.copyWith(isDownloadingImage: false));
+          }
           return Result.error(
-            SessionException('스케치 이미지 저장 중 오류가 발생했습니다.', cause: e),
+            SessionException('스케치 이미지 저장 중 오류가 발생했습니다.', cause: exception),
           );
         }
       case Error(:final error):

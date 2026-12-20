@@ -142,6 +142,9 @@ final class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
     }
 
     final user = await ref.read(authViewModelProvider.future);
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
     if (user == null) {
       return const Result.error(AuthException('로그인된 사용자 세션이 없습니다.'));
     }
@@ -155,6 +158,9 @@ final class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
       currentUserId: user.uid,
       query: trimmed,
     );
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -180,7 +186,7 @@ final class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
     }
 
     final user = await ref.read(authViewModelProvider.future);
-    if (user == null) {
+    if (!ref.mounted || user == null) {
       return;
     }
 
@@ -197,6 +203,10 @@ final class UserSearchViewModel extends AsyncNotifier<UserSearchState> {
       friendshipRepository.getSentFriendRequests(user.uid),
       friendshipRepository.getReceivedFriendRequests(user.uid),
     ).wait;
+
+    if (!ref.mounted) {
+      return;
+    }
 
     final recommendedUsers = switch (recommendedResult) {
       Ok(:final value) => value,

@@ -64,6 +64,9 @@ final class AdminInquiryViewModel extends AsyncNotifier<AdminInquiryState> {
     final result = await inquiryRepository.getInquiries(
       statusFilter: currentFilter,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -82,6 +85,9 @@ final class AdminInquiryViewModel extends AsyncNotifier<AdminInquiryState> {
 
     final inquiryRepository = ref.read(inquiryRepositoryProvider);
     final result = await inquiryRepository.getInquiries(statusFilter: filter);
+    if (!ref.mounted) {
+      return;
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -112,6 +118,9 @@ final class AdminInquiryViewModel extends AsyncNotifier<AdminInquiryState> {
       newStatus,
       adminNote: adminNote,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():

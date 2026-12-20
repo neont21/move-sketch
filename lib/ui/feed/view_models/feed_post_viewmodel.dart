@@ -162,6 +162,9 @@ final class FeedPostViewModel extends AsyncNotifier<FeedPostState> {
       sketchAuthorId: current.sketch.authorId,
       isCurrentlyCheered: isCheered,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():
@@ -199,6 +202,9 @@ final class FeedPostViewModel extends AsyncNotifier<FeedPostState> {
       parentCommentId: parentCommentId,
       parentCommentAuthorId: parentComment?.authorId,
     );
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -230,6 +236,9 @@ final class FeedPostViewModel extends AsyncNotifier<FeedPostState> {
       sketchId: sketchId,
       commentId: commentId,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():

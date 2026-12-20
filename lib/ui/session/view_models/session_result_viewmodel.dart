@@ -182,6 +182,9 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
       final simplifiedPoints = await PolylineUtils.simplifyLocationPoints(
         current.session.pathPoints,
       );
+      if (!ref.mounted) {
+        return const Result.error(SessionException('세션 결과 저장이 취소되었습니다.'));
+      }
       final routePolyline = PolylineUtils.encodePolyline(simplifiedPoints);
 
       final completeSessionUseCase = ref.read(completeSessionUseCaseProvider);
@@ -191,12 +194,19 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
         sketchBytes: sketchBytes,
         routePolyline: routePolyline,
       );
+      if (!ref.mounted) {
+        return result;
+      }
 
       state = AsyncData(current.copyWith(isSubmitting: false));
       return result;
-    } catch (e) {
-      state = AsyncData(current.copyWith(isSubmitting: false));
-      return Result.error(SessionException('세션 결과 저장 중 오류가 발생했습니다.', cause: e));
+    } catch (exception) {
+      if (ref.mounted) {
+        state = AsyncData(current.copyWith(isSubmitting: false));
+      }
+      return Result.error(
+        SessionException('세션 결과 저장 중 오류가 발생했습니다.', cause: exception),
+      );
     }
   }
 
@@ -250,6 +260,9 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
       final saveResult = await sessionResultRepository
           .saveResult(result: current.sessionResult!, sketchBytes: sketchBytes)
           .timeout(const Duration(seconds: 15));
+      if (!ref.mounted) {
+        return saveResult;
+      }
       switch (saveResult) {
         case Ok(:final value):
           final syncedResult = value.copyWith(syncStatus: SyncStatus.synced);
@@ -289,14 +302,16 @@ final class SessionResultViewModel extends AsyncNotifier<SessionResultState> {
           return saveResult;
       }
     } catch (_) {
-      state = AsyncData(
-        current.copyWith(
-          sessionResult: current.sessionResult?.copyWith(
-            syncStatus: SyncStatus.syncFailed,
+      if (ref.mounted) {
+        state = AsyncData(
+          current.copyWith(
+            sessionResult: current.sessionResult?.copyWith(
+              syncStatus: SyncStatus.syncFailed,
+            ),
+            isSubmitting: false,
           ),
-          isSubmitting: false,
-        ),
-      );
+        );
+      }
 
       await offlineSessionRepository.updateSyncStatus(
         sessionId: current.session.id,

@@ -205,14 +205,19 @@ final class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
               current.sessionResult?.routePolyline ??
               current.existingPost?.routePolyline,
         );
+        if (ref.mounted) {
+          state = AsyncData(current.copyWith(isPublishing: false));
+        }
 
-        state = AsyncData(current.copyWith(isPublishing: false));
         return switch (updateResult) {
           Ok() => const Result.ok(null),
           Error(:final error) => Result.error(error),
         };
       } else {
         final user = await ref.read(authViewModelProvider.future);
+        if (!ref.mounted) {
+          return const Result.error(SessionException('피드 등록이 취소되었습니다.'));
+        }
         if (user == null) {
           state = AsyncData(current.copyWith(isPublishing: false));
           return const Result.error(AuthException('사용자 정보를 찾을 수 없습니다.'));
@@ -242,6 +247,9 @@ final class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
         );
 
         final createResult = await sketchPostRepository.createPost(post);
+        if (!ref.mounted) {
+          return createResult;
+        }
         switch (createResult) {
           case Ok():
             final sessionResultRepository = ref.read(
@@ -251,16 +259,22 @@ final class SessionShareViewModel extends AsyncNotifier<SessionShareState> {
               sessionId: sessionResult.id,
               isShared: true,
             );
-            state = AsyncData(current.copyWith(isPublishing: false));
+            if (ref.mounted) {
+              state = AsyncData(current.copyWith(isPublishing: false));
+            }
             return const Result.ok(null);
           case Error(:final error):
             state = AsyncData(current.copyWith(isPublishing: false));
             return Result.error(error);
         }
       }
-    } catch (e) {
-      state = AsyncData(current.copyWith(isPublishing: false));
-      return Result.error(SessionException('피드 등록 중 오류가 발생했습니다.', cause: e));
+    } catch (exception) {
+      if (ref.mounted) {
+        state = AsyncData(current.copyWith(isPublishing: false));
+      }
+      return Result.error(
+        SessionException('피드 등록 중 오류가 발생했습니다.', cause: exception),
+      );
     }
   }
 }

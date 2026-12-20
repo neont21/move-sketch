@@ -64,6 +64,9 @@ final class AdminReportViewModel extends AsyncNotifier<AdminReportState> {
 
     final reportRepository = ref.read(reportRepositoryProvider);
     final result = await reportRepository.getReports(statusFilter: filter);
+    if (!ref.mounted) {
+      return;
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -83,6 +86,9 @@ final class AdminReportViewModel extends AsyncNotifier<AdminReportState> {
     final result = await reportRepository.getReports(
       statusFilter: currentFilter,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok(:final value):
@@ -111,6 +117,9 @@ final class AdminReportViewModel extends AsyncNotifier<AdminReportState> {
 
     final repository = ref.read(reportRepositoryProvider);
     final result = await repository.updateReportStatus(reportId, newStatus);
+    if (!ref.mounted) {
+      return result;
+    }
 
     switch (result) {
       case Ok():

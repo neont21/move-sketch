@@ -176,6 +176,9 @@ final class UserProfileViewModel extends AsyncNotifier<UserProfileState> {
       currentUserId: current.currentUserId,
       targetUserId: current.user.uid,
     );
+    if (!ref.mounted) {
+      return;
+    }
 
     switch (result) {
       case Ok(:final value):

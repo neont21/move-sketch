@@ -61,13 +61,22 @@ final class InquiryViewModel extends Notifier<InquiryState> {
 
   // 단말기 OS, 모델명 및 앱 버전 메타데이터를 수집해 상태에 반영합니다. (실패 시 기본 Unknown 값 폴백)
   Future<void> _loadDeviceInfo() async {
+    if (!ref.mounted) {
+      return;
+    }
     final deviceInfoService = ref.read(deviceInfoServiceProvider);
 
     try {
       final info = await deviceInfoService.getDeviceInfo();
+      if (!ref.mounted) {
+        return;
+      }
 
       state = state.copyWith(deviceInfo: info, isLoadingDeviceInfo: false);
     } catch (_) {
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         deviceInfo: const AppDeviceInfo(
           osVersion: 'Unknown',
@@ -101,12 +110,14 @@ final class InquiryViewModel extends Notifier<InquiryState> {
         maxHeight: 1920,
         imageQuality: 85,
       );
-
-      if (pickedFile == null) {
+      if (!ref.mounted || pickedFile == null) {
         return const Result.ok(null);
       }
 
       final Uint8List imageBytes = await pickedFile.readAsBytes();
+      if (!ref.mounted) {
+        return const Result.ok(null);
+      }
       if (imageBytes.lengthInBytes > maxImageSizeBytes) {
         return Result.error(ValidationException('이미지 용량은 장당 5MB 이하여야 합니다.'));
       }
@@ -143,6 +154,9 @@ final class InquiryViewModel extends Notifier<InquiryState> {
     state = state.copyWith(isSubmitting: true);
 
     final currentUser = await ref.read(authViewModelProvider.future);
+    if (!ref.mounted) {
+      return const Result.ok(null);
+    }
     final inquiry = Inquiry.create(
       deviceInfo: deviceInfo,
       content: content.trim(),
@@ -155,6 +169,9 @@ final class InquiryViewModel extends Notifier<InquiryState> {
       inquiry,
       imageBytesList: state.attachedImages,
     );
+    if (!ref.mounted) {
+      return result;
+    }
 
     state = state.copyWith(isSubmitting: false);
 

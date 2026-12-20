@@ -365,6 +365,9 @@ final class SessionTrackingViewModel
     _lastMovedAt = DateTime.now();
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!ref.mounted) {
+        return;
+      }
       final current = state.value;
 
       if (current == null || current.isPausedManual) {
@@ -795,6 +798,9 @@ final class SessionTrackingViewModel
       current.session.id,
       isAuto: false,
     );
+    if (!ref.mounted) {
+      return;
+    }
 
     switch (pauseResult) {
       case Ok():
@@ -838,6 +844,9 @@ final class SessionTrackingViewModel
     final resumeResult = await sessionRepository.resumeSession(
       current.session.id,
     );
+    if (!ref.mounted) {
+      return;
+    }
 
     switch (resumeResult) {
       case Ok():
